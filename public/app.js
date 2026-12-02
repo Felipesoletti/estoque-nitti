@@ -36,7 +36,7 @@ function sugerido(custo){
 /* ---------- abas ---------- */
 const tabs=[...document.querySelectorAll('nav button')];
 function show(t){const nb=document.querySelector(`nav button[data-tab=${t}]`);nb&&nb.scrollIntoView({inline:'nearest',block:'nearest'});tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['painel','produtos','baixa','novo','pedidos','compras','taxas'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==t));if(t==='novo'&&!$('#o-lines').children.length)addLine();if(t==='taxas')fillCfg();if(t==='baixa')setTimeout(()=>$('#s-code').focus(),50)}
-tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+tabs.forEach(b=>b.onclick=()=>b.dataset.tab==='caixa'?abrirCaixa():show(b.dataset.tab));
 
 const sit=p=>p.estoque<=0?['Esgotado','t-out']:p.estoque<=(p.minimo??5)?['Acabando','t-low']:['Em estoque','t-ok'];
 const foto=(p,cls='')=>`<button type="button" class="ph ${cls}" data-a="foto" aria-label="Foto de ${esc(p.nome)}">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="" loading="lazy">`:'+ foto'}</button>`;
@@ -439,7 +439,7 @@ async function decodePhoto(file){
   return [...out];
 }
 $('#s-cam').onclick=()=>$('#s-file').click();
-$('#fab').onclick=()=>{show('baixa');$('#s-file').click()};
+$('#fab').onclick=()=>abrirCaixa();
 $('#s-file').onchange=async()=>{
   const f=$('#s-file').files[0];$('#s-file').value='';if(!f)return;
   sOut.innerHTML='<div class="msg i">Lendo o código…</div>';
@@ -452,6 +452,123 @@ $('#s-file').onchange=async()=>{
 $('#v-painel').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);window.scrollTo({top:0});return}
   const sp=e.target.closest('[data-sp]');if(sp){const p=prods.find(x=>x.id===sp.dataset.sp);if(p)openForm(p,true)}});
 
+/* ---------- modo caixa ---------- */
+const cx=$('#caixa'),cxIn=$('#cx-in'),cxLast=$('#cx-last');
+let cxOn=false,cxQ=1,cxSess=[],cxLocal={},cxFila=Promise.resolve(),cxAudio=null,cxT0=0,cxTimer=0,cxDigitar=false;
+function cxSom(ok){
+  try{cxAudio=cxAudio||new (window.AudioContext||window.webkitAudioContext)();if(cxAudio.state==='suspended')cxAudio.resume();
+    const tons=ok?[[1950,0,.09]]:[[330,0,.14],[220,.17,.22]];
+    tons.forEach(([f,ini,dur])=>{const o=cxAudio.createOscillator(),g=cxAudio.createGain(),t=cxAudio.currentTime+ini;o.type=ok?'square':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(ok?.18:.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(cxAudio.destination);o.start(t);o.stop(t+dur+.02)});
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ok?40:[80,60,80])}catch(e){}
+}
+function cxFoco(){if(cxOn&&!dlg.open&&document.activeElement!==cxIn&&!(document.activeElement&&document.activeElement.closest('#cx-last select')))cxIn.focus({preventScroll:true})}
+setInterval(cxFoco,600);
+function abrirCaixa(){
+  cx.classList.remove('hide');document.body.classList.add('cx-on');cxOn=true;
+  try{if(location.hash!=='#caixa')history.replaceState(null,'',location.pathname+location.search+'#caixa')}catch(e){}
+  if(!cxSess.length)cxIdle();cxRender();setTimeout(cxFoco,50);
+}
+function fecharCaixa(){
+  cxOn=false;cx.classList.add('hide');document.body.classList.remove('cx-on');cxCamStop();
+  try{if(location.hash==='#caixa')history.replaceState(null,'',location.pathname+location.search)}catch(e){}show('painel');
+}
+function cxIdle(){cxLast.className='cx-last';cxLast.innerHTML=`<div class="idle">Bipe um produto</div><div class="hint">Cada leitura dá baixa na hora e toca o BIP. Para baixar várias unidades, escolha a quantidade embaixo antes de ler, ou digite 3* antes do código.</div>`}
+function cxSetQ(q){cxQ=q;document.querySelectorAll('#cx-q button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===q))}
+function cxRender(){
+  const vivos=cxSess.filter(x=>!x.des);
+  $('#cx-un').textContent=vivos.reduce((a,x)=>a+x.qtd,0).toLocaleString('pt-BR');$('#cx-n').textContent=vivos.length;
+  $('#cx-list').innerHTML=cxSess.length?[...cxSess].reverse().map(x=>`<div class="cx-row ${x.des?'des':''}"><b>${esc(x.qtd)}×</b><span>${esc(x.nome)}</span><time>${esc(new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</time></div>`).join(''):'<p class="note" style="color:#8a8178">Nenhuma leitura ainda.</p>';
+}
+function cxStatus(t,off){const s=$('#cx-st');s.classList.toggle('off',!!off);s.lastElementChild.textContent=t}
+function cxErro(titulo,detalhe,extra=''){cxSom(false);cxLast.className='cx-last err';cxLast.innerHTML=`<div class="q">${esc(titulo)}</div>${detalhe?`<div class="rest">${esc(detalhe)}</div>`:''}${extra}`}
+function cxLer(bruto){
+  let txt=String(bruto||'').trim();if(!txt)return;let q=cxQ;
+  const m=txt.match(/^(\d{1,3})\s*[*xX]\s*(.+)$/);if(m){q=+m[1];txt=m[2].trim()}
+  cxSetQ(1);
+  cxFila=cxFila.then(()=>cxProcessar(txt,q)).catch(()=>{});
+}
+async function cxProcessar(code,q){
+  const p=findProd(code);
+  if(!p){lastCode=normEan(code);return cxErro('Código não cadastrado',code,`<div class="hint">Se for um produto seu, escolha qual é. Da próxima vez ele reconhece sozinho.</div><select id="cx-link"><option value="">Escolha o produto</option>${[...prods].sort((a,b)=>a.nome.localeCompare(b.nome)).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</select>`)}
+  const loc=cxLocal[p.id];const base=loc&&Date.now()-loc.t<10000?Math.min(loc.v,p.estoque??loc.v):(p.estoque||0);
+  if(q>base)return cxErro('Sem estoque suficiente',`${p.nome}: há ${base} ${base===1?'unidade':'unidades'}, a leitura pede ${q}.`);
+  let ref=null;
+  const ok=await write(()=>P(p.id).update({estoque:base-q}))&&await write(async()=>{ref=await db.collection('baixas').add({codigo:p.id,nome:p.nome,qtd:q,desc:`${q} un. (caixa)`,criado:Date.now()})});
+  if(!ok)return cxErro('Não foi possível salvar','Verifique a conexão e leia de novo.');
+  cxLocal[p.id]={v:base-q,t:Date.now()};
+  cxSess.push({bid:ref&&ref.id,id:p.id,nome:p.nome,qtd:q,t:Date.now()});
+  cxSom(true);
+  const rest=base-q,low=rest<=(p.minimo??5);
+  cxLast.className='cx-last ok';
+  cxLast.innerHTML=`<div class="img">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'sem foto'}</div><h2>${esc(p.nome)}</h2><div class="q">−${esc(q)}</div><div class="rest">Restam <b class="${low?'low':''}">${esc(rest)}</b> em estoque${rest<=0?' · esgotado':low?' · acabando':''}</div>`;
+  cxRender();
+}
+cxIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(cxTimer);const v=cxIn.value;cxIn.value='';cxT0=0;cxLer(v)}else if(e.key==='Escape'){cxIn.value=''}});
+cxIn.addEventListener('input',()=>{
+  if(!cxT0)cxT0=Date.now();clearTimeout(cxTimer);
+  cxTimer=setTimeout(()=>{const v=cxIn.value;if(!cxDigitar&&v.replace(/\D/g,'').length>=8&&Date.now()-cxT0<900){cxIn.value='';cxLer(v)}cxT0=0},150);
+});
+cx.addEventListener('mousedown',e=>{if(e.target.closest('#cx-q button,.cx-acts button'))e.preventDefault()});
+document.addEventListener('keydown',e=>{
+  if(!cxOn||e.target===cxIn||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.closest&&e.target.closest('#cx-last select'))return;
+  if(e.key.length===1||e.key==='Enter'){cxIn.focus({preventScroll:true});if(e.key.length===1){e.preventDefault();cxIn.value+=e.key;cxIn.dispatchEvent(new Event('input'))}else{e.preventDefault();cxIn.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))}}
+},true);
+cx.addEventListener('pointerdown',()=>{try{cxAudio=cxAudio||new (window.AudioContext||window.webkitAudioContext)();cxAudio.resume()}catch(e){}});
+cx.addEventListener('click',e=>{
+  const qb=e.target.closest('#cx-q button');if(qb){cxSetQ(+qb.dataset.q)}
+  if(!e.target.closest('select'))setTimeout(cxFoco,0);
+});
+cxLast.addEventListener('change',async e=>{
+  if(e.target.id!=='cx-link')return;const p=prods.find(x=>x.id===e.target.value);if(!p||!lastCode)return;const code=lastCode;
+  const upd=p.ean?{eans:[...new Set([...(p.eans||[]),code])].slice(-10)}:{ean:code};
+  if(await write(()=>P(p.id).update(upd))){Object.assign(p,upd);cxLer(code)}
+});
+$('#cx-fechar').onclick=fecharCaixa;
+$('#cx-novo').onclick=()=>{cxSess=[];cxRender();cxIdle()};
+$('#cx-undo').onclick=async()=>{
+  const x=[...cxSess].reverse().find(y=>!y.des);if(!x)return;const p=prods.find(y=>y.id===x.id);
+  const loc=cxLocal[x.id];const base=loc&&Date.now()-loc.t<10000?loc.v:(p?.estoque||0);
+  let ok=!p||await write(()=>P(x.id).update({estoque:base+x.qtd}));
+  if(ok&&x.bid)await write(()=>db.collection('baixas').doc(x.bid).update({desfeita:true}));
+  if(ok){x.des=true;cxLocal[x.id]={v:base+x.qtd,t:Date.now()};cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<div class="idle">Desfeito: ${esc(x.qtd)}× ${esc(x.nome)}</div><div class="hint">As unidades voltaram para o estoque.</div>`}
+};
+$('#cx-dig').onclick=()=>{cxDigitar=!cxDigitar;cxIn.setAttribute('inputmode',cxDigitar?'numeric':'none');$('#cx-dig').textContent=cxDigitar?'Leitor':'Digitar';cxIn.placeholder=cxDigitar?'Digite o código e aperte Enter':'Bipe o código de barras…';cxIn.blur();setTimeout(()=>cxIn.focus(),30)};
+$('#cx-foto').onclick=()=>$('#cx-file').click();
+document.body.insertAdjacentHTML('beforeend','<input type="file" id="cx-file" accept="image/*" capture="environment" class="hide">');
+$('#cx-file').onchange=async()=>{const f=$('#cx-file').files[0];$('#cx-file').value='';if(!f)return;cxStatus('Lendo a foto…',true);
+  try{const codes=await decodePhoto(f);cxStatus('Pronto para ler');if(!codes.length)return cxErro('Não li nenhum código','Tire a foto mais perto, com o código reto e bem iluminado.');const c=codes.find(c=>findProd(c))||codes[0];cxLer(c)}
+  catch(e){cxStatus('Pronto para ler');cxErro('Leitor indisponível','Não consegui carregar o leitor de fotos.')}};
+/* câmera contínua (funciona fora do Claude, ex.: Cloudflare) */
+let cxStream=null,cxLoop=0,cxUlt={c:'',t:0};
+function cxCamStop(){clearTimeout(cxLoop);if(cxStream){cxStream.getTracks().forEach(t=>t.stop());cxStream=null}$('#cx-camb').classList.add('hide')}
+$('#cx-camx').onclick=cxCamStop;
+$('#cx-cam').onclick=async()=>{
+  if(cxStream)return cxCamStop();
+  try{cxStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false})}
+  catch(e){return cxErro('Câmera indisponível',location.hostname.endsWith('claude.ai')||!window.isSecureContext?'Dentro do Claude a câmera ao vivo é bloqueada. Use o leitor, a Foto, ou abra o sistema no site da Cloudflare.':'Permita o uso da câmera no navegador e tente de novo.')}
+  const v=$('#cx-vid');v.srcObject=cxStream;$('#cx-camb').classList.remove('hide');try{await v.play()}catch(e){}
+  let det=null,Z=null,rd=null;
+  if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','upc_a','upc_e','code_39','itf','qr_code']})}catch(e){det=null}}
+  if(!det){try{Z=await loadZX();const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.ITF]);rd=new Z.MultiFormatReader();rd.setHints(hints)}catch(e){cxCamStop();return cxErro('Leitor indisponível','Não consegui carregar o leitor da câmera.')}}
+  const cv=document.createElement('canvas');
+  const passo=async()=>{
+    if(!cxStream)return;
+    try{
+      let txt=null;
+      if(det){const r=await det.detect(v);if(r.length)txt=r[0].rawValue}
+      else if(v.videoWidth){const w=v.videoWidth,h=v.videoHeight,cw=Math.min(960,w),k=cw/w;cv.width=cw;cv.height=Math.round(h*.5*k);cv.getContext('2d').drawImage(v,0,h*.25,w,h*.5,0,0,cv.width,cv.height);
+        try{txt=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){}}
+      if(txt&&!(txt===cxUlt.c&&Date.now()-cxUlt.t<2000)){cxUlt={c:txt,t:Date.now()};cxLer(txt)}
+      else if(txt)cxUlt.t=Date.now();
+    }catch(e){}
+    cxLoop=setTimeout(passo,220);
+  };
+  passo();
+};
+addEventListener('hashchange',()=>{if(location.hash==='#caixa'&&!cxOn)abrirCaixa();else if(location.hash!=='#caixa'&&cxOn)fecharCaixa()});
+
 /* ---------- taxas e margem ---------- */
 function fillCfg(){$('#c-margem').value=fmtIn(cfg.margem*100)||'0';$('#c-imp').value=fmtIn(cfg.imposto*100);$('#c-emb').value=fmtIn(cfg.embalagem);$('#c-cpf').checked=!!cfg.cpfExtra;say($('#c-msg'),'')}
 $('#c-save').onclick=async()=>{
@@ -459,6 +576,7 @@ $('#c-save').onclick=async()=>{
   if(await write(()=>db.doc('config/geral').set(n)))say($('#c-msg'),'Salvo. Preços sugeridos e lucros recalculados.','s');
 };
 
+if(location.hash==='#caixa')setTimeout(abrirCaixa,0);
 /* ---------- conexão ---------- */
 renderAll();
 (async()=>{
