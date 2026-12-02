@@ -462,7 +462,7 @@ function cxSom(ok){
   }catch(e){}
   try{navigator.vibrate&&navigator.vibrate(ok?40:[80,60,80])}catch(e){}
 }
-function cxFoco(){if(cxOn&&!dlg.open&&document.activeElement!==cxIn&&!(document.activeElement&&document.activeElement.closest('#cx-last select')))cxIn.focus({preventScroll:true})}
+function cxFoco(){const a=document.activeElement;if(cxOn&&!dlg.open&&a!==cxIn&&!(a&&(a.id==='cx-qn'||a.closest('#cx-last select'))))cxIn.focus({preventScroll:true})}
 setInterval(cxFoco,600);
 function abrirCaixa(){
   cx.classList.remove('hide');document.body.classList.add('cx-on');cxOn=true;
@@ -473,9 +473,8 @@ function fecharCaixa(){
   cxOn=false;cx.classList.add('hide');document.body.classList.remove('cx-on');cxCamStop();
   try{if(location.hash==='#caixa')history.replaceState(null,'',location.pathname+location.search)}catch(e){}show('painel');
 }
-function cxIdle(){cxLast.className='cx-last';const u=baixas.filter(x=>!x.desfeita).sort((a,b)=>(b.criado||0)-(a.criado||0))[0];const p=u&&prods.find(y=>y.id===u.codigo);
-  cxLast.innerHTML=p?`<div class="img">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'sem foto'}</div><h2>${esc(p.nome)}</h2><div class="rest">${esc(p.estoque??0)} em estoque</div>`:'<svg class="bc" viewBox="0 0 120 60" aria-hidden="true"><g fill="currentColor"><rect x="4" y="4" width="4" height="52"/><rect x="12" y="4" width="2" height="52"/><rect x="18" y="4" width="6" height="52"/><rect x="28" y="4" width="2" height="52"/><rect x="34" y="4" width="4" height="52"/><rect x="42" y="4" width="2" height="52"/><rect x="48" y="4" width="6" height="52"/><rect x="58" y="4" width="2" height="52"/><rect x="64" y="4" width="4" height="52"/><rect x="72" y="4" width="2" height="52"/><rect x="78" y="4" width="6" height="52"/><rect x="88" y="4" width="2" height="52"/><rect x="94" y="4" width="4" height="52"/><rect x="102" y="4" width="2" height="52"/><rect x="108" y="4" width="6" height="52"/></g></svg>'}
-function cxSetQ(q){cxQ=q;document.querySelectorAll('#cx-q button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===q))}
+function cxIdle(){cxLast.className='cx-last vazio';cxLast.innerHTML=''}
+function cxSetQ(q,doCampo){cxQ=q;document.querySelectorAll('#cx-q button').forEach(b=>b.setAttribute('aria-pressed',!doCampo&&+b.dataset.q===q));const n=$('#cx-qn');if(!doCampo){n.value='';n.classList.remove('on')}else n.classList.add('on')}
 function cxRender(){
   if(!cxOn)return;const hoje=new Date().toDateString();
   const hj=baixas.filter(x=>!x.desfeita&&new Date(x.criado).toDateString()===hoje);
@@ -513,14 +512,14 @@ cxIn.addEventListener('input',()=>{
 });
 cx.addEventListener('mousedown',e=>{if(e.target.closest('#cx-q button'))e.preventDefault()});
 document.addEventListener('keydown',e=>{
-  if(!cxOn||e.target===cxIn||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!cxOn||e.target===cxIn||e.target.id==='cx-qn'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target.closest&&e.target.closest('#cx-last select'))return;
   if(e.key.length===1||e.key==='Enter'){cxIn.focus({preventScroll:true});if(e.key.length===1){e.preventDefault();cxIn.value+=e.key;cxIn.dispatchEvent(new Event('input'))}else{e.preventDefault();cxIn.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))}}
 },true);
 cx.addEventListener('pointerdown',()=>{try{cxAudio=cxAudio||new (window.AudioContext||window.webkitAudioContext)();cxAudio.resume()}catch(e){}});
 cx.addEventListener('click',e=>{
   const qb=e.target.closest('#cx-q button');if(qb){cxSetQ(+qb.dataset.q)}
-  if(!e.target.closest('select'))setTimeout(cxFoco,0);
+  if(!e.target.closest('select,#cx-qn'))setTimeout(cxFoco,0);
 });
 cxLast.addEventListener('change',async e=>{
   if(e.target.id!=='cx-link')return;const p=prods.find(x=>x.id===e.target.value);if(!p||!lastCode)return;const code=lastCode;
@@ -528,6 +527,11 @@ cxLast.addEventListener('change',async e=>{
   if(await write(()=>P(p.id).update(upd))){Object.assign(p,upd);cxLer(code)}
 });
 $('#cx-fechar').onclick=fecharCaixa;
+const cxQn=$('#cx-qn');
+cxQn.addEventListener('input',()=>{const n=Math.round(Number(cxQn.value));if(n>=1&&n<=999)cxSetQ(n,true);else if(!cxQn.value)cxSetQ(1)});
+cxQn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cxQn.blur();cxIn.focus({preventScroll:true})}});
+cxQn.addEventListener('blur',()=>{const n=Math.round(Number(cxQn.value));if(!(n>=1&&n<=999))cxSetQ(1);setTimeout(cxFoco,50)});
+cx.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest('.cx-it .im,.cx-last .img'))t.remove()},true);
 
 async function cxCancelar(x){
   if(!x||x.desfeita)return false;const p=prods.find(y=>y.id===x.codigo);
