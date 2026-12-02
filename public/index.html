@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estoque da loja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão de loja, direto, prático, sem enfeite
+   IDEA: a ficha de estoque de uma loja online — cada linha é uma prateleira com foto
+   PICTURE: a própria tabela de produtos, com foto, estoque digitável e lucro por venda
+   COLOUR and TYPE: branco, tinta quase preta, laranja de marketplace como acento; Inter Tight + Inter
+   LAYOUT: título e números no topo, abas, a ferramenta logo abaixo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1b1714,#f3efea);--mut:light-dark(#6d655d,#a89f95);--line:light-dark(#ebe6e0,#2c2824);--soft:light-dark(#faf7f3,#1d1a17);--acc:#ee4d2d;--accs:light-dark(#fdebe6,#3a1d16);--ok:light-dark(#0f7a5c,#4fd1a5);--oks:light-dark(#e3f4ee,#163229);--warn:light-dark(#b25e00,#ffb35c);--warns:light-dark(#fff1de,#3a2a14);--bad:light-dark(#c4241b,#ff7b72);--bads:light-dark(#fde7e5,#3b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
+header{background:var(--acc);color:#fff;padding:28px max(5vw,16px) 22px}
+h1{margin:0 0 4px;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
+header p{margin:0;opacity:.9;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:left;font:inherit;color:inherit}
+button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--acc)}
+.kpi .big{font-size:clamp(22px,2.6vw,28px);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.kpi .sm{margin-top:2px}
+.kpi.alert .big{color:var(--bad)}.kpi.good .big{color:var(--ok)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{margin:0 0 10px;font:700 17px "Inter Tight",Inter;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel h3 small{font:500 13px Inter;color:var(--mut)}
+.li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.li .ph{width:44px;height:44px;cursor:default}.li .gr{flex:1}.li .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb{margin:8px 0}.hb .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.hb .t span:first-child{min-width:0}.hb .t span:last-child{margin-left:auto}.hb .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb .tr{height:10px;background:var(--soft);border-radius:0 4px 4px 0;margin-top:4px}.hb .tr i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}
+.tg{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi .big{font-size:20px}.dgrid{grid-template-columns:1fr}}
+nav{display:flex;gap:4px;padding:0 max(5vw,16px);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none;scroll-snap-type:x proximity}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;display:flex;align-items:center;gap:7px;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px;font:600 15px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:52px;scroll-snap-align:start;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+nav .s{display:none}
+@media(max-width:700px){
+ header{padding:18px 16px 14px}header p{font-size:13px}
+ nav{gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+ nav button{flex-direction:column;gap:3px;min-width:64px;min-height:56px;padding:6px 8px;border:0;border-radius:12px;font-size:12px}
+ nav button[aria-selected=true]{background:var(--accs);color:var(--acc)}
+ nav .l{display:none}nav .s{display:inline}
+ nav{mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+ nav.end{mask-image:none;-webkit-mask-image:none}
+ .panel{padding:14px}.panel h3{flex-wrap:wrap}
+ main{padding-left:14px;padding-right:14px}
+}
+main{padding:20px max(5vw,16px) 60px;max-width:1240px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar .grow{flex:1 1 220px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.b{font:600 15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.d{color:var(--bad)}
+button.lnk{background:none;border:0;padding:4px 0;color:var(--acc);font:600 13px Inter,sans-serif;cursor:pointer;min-height:32px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr{display:flex;gap:12px;align-items:center;min-width:220px}
+.ph{flex:none;width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:var(--soft);overflow:hidden;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--mut);font:600 11px/1.2 Inter;text-align:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.big{width:96px;height:96px}
+.nm{font-weight:600;line-height:1.3}.cd{color:var(--mut);font-size:13px}
+.stock{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.stock input{width:72px;text-align:center;padding:8px 4px;font-variant-numeric:tabular-nums;font-weight:600}
+.sb{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px Inter;cursor:pointer;line-height:1}
+.meter{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.t-ok{background:var(--oks);color:var(--ok)}.t-low{background:var(--warns);color:var(--warn)}.t-out{background:var(--bads);color:var(--bad)}.t-cx{background:var(--line);color:var(--mut)}
+.price{background:none;border:1px dashed transparent;border-radius:6px;padding:4px 6px;font:inherit;font-weight:600;color:inherit;cursor:pointer;white-space:nowrap}
+.price:hover{border-color:var(--line)}.price.empty{color:var(--acc);border-color:var(--acc);font-size:13px}
+.sub{display:block;font-size:12px;color:var(--mut);white-space:nowrap}
+.pos{color:var(--ok);font-weight:600}.neg{color:var(--bad);font-weight:600}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+label input,label select{margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);margin-top:12px}.chk input{width:22px;height:22px;min-height:0}
+.lines{margin:14px 0}.line{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;margin-bottom:8px;align-items:end}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.tot .big{font-size:28px;font-weight:700}
+.msg{padding:10px 14px;border-radius:8px;margin:10px 0;font-size:15px}.msg.e{background:var(--bads);color:var(--bad)}.msg.s{background:var(--oks);color:var(--ok)}.msg.i{background:var(--soft);color:var(--mut)}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,15,10,.45)}
+dialog form{padding:20px}dialog h2{margin:0 0 14px;font-size:22px}
+.dtop{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}.acts .sp{flex:1}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.calc div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.calc small{display:block;font-size:12px;color:var(--mut)}.calc b{font:700 clamp(17px,3vw,22px) "Inter Tight",Inter;white-space:nowrap}
+.calc .rec{background:var(--warns)}.calc .lu{background:var(--oks)}
+.det{margin-top:10px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+.det p{display:flex;justify-content:space-between;gap:10px;margin:4px 0}.det p span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.det .m{color:var(--bad)}.det .t{font-weight:600;border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--accs);font-size:14px}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+.empty-st{padding:40px 10px;text-align:center;color:var(--mut)}
+#v-compras{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--so:#9a9a9a}
+.viz{position:relative;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+:root[data-theme=dark] #v-compras{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--so:#777}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])) #v-compras{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--so:#777}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:10px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px}
+.chart{display:grid;gap:6px;height:240px;align-items:end;border-bottom:1px solid var(--line);position:relative}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;cursor:default;position:relative}
+.col .val{font-size:11px;color:var(--mut);text-align:center;white-space:nowrap;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.col .seg{border-top:2px solid var(--bg);min-height:2px}.col .seg:first-of-type{border-top:0}
+.col .stk{display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.col:hover .stk{filter:brightness(1.08)}
+.mo{display:grid;gap:6px;font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+.tip{position:absolute;z-index:3;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.15);pointer-events:none;min-width:180px}
+.tip p{display:flex;justify-content:space-between;gap:12px;margin:2px 0}.tip p span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.filt{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-top:4px}
+.pre{display:flex;flex-wrap:wrap;gap:6px}.pre button{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.pre button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rng{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;flex:1 1 420px}
+@media(max-width:600px){.rng{grid-template-columns:1fr 1fr}.rng label:last-child{grid-column:1/-1}}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+.ck div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.ck small{display:block;font-size:13px;color:var(--mut)}.ck b{font:600 clamp(19px,2.6vw,24px) "Inter Tight",Inter;white-space:nowrap}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 90px 120px 44px;gap:8px;margin-bottom:8px;align-items:end}
+@media(max-width:600px){.cl{grid-template-columns:minmax(0,1fr) 70px 90px 40px}.col .val{display:none}.chart{height:200px}}
+.kitrow td{background:var(--soft);padding-top:8px;padding-bottom:8px}.kn{font-weight:600;padding-left:76px;position:relative}.kn::before{content:"";position:absolute;left:40px;top:-14px;width:22px;height:24px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:6px}.kitrow .cd{padding-left:76px}
+.kits{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.kits h3{margin:0 0 4px;font:600 17px "Inter Tight",Inter}
+.krow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}.krow .kg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end}
+.krow .ki{font-size:13px;color:var(--mut);margin-top:6px}
+@media(max-width:700px){.kn,.kitrow .cd{padding-left:0}.kn::before{display:none}}
+.found{margin-top:16px;border:2px solid var(--acc);border-radius:12px;padding:14px}
+.found h3{margin:0 0 2px;font:700 20px "Inter Tight",Inter}
+.fp{display:flex;gap:12px;align-items:center}
+.qb{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}.qb button{font:600 14px Inter;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}.qb button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);max-width:720px}
+.fab{display:none}
+@media(max-width:700px){
+ .fab{display:flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 20px 0 16px;height:60px;font:700 16px Inter,sans-serif;box-shadow:0 8px 24px rgba(238,77,45,.45),0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+ .fab:active{transform:scale(.96)}
+ main{padding-bottom:110px}
+ dialog[open]~.fab,body:has(dialog[open]) .fab{display:none}
+}
+.t-pe{background:var(--accs);color:var(--acc)}
+.hide{display:none!important}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td.first{padding-inline-start:0}.stack td.first::before{display:none}.stack td:empty{display:none}.stack .stock{justify-content:flex-start}.stack td.n{text-align:start}.calc{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+</style>
+<script src="/api.js"></script>
+<script src="/tabela.js"></script>
+</head>
+<body>
+<header>
+  <h1>Estoque da loja</h1>
+  <p>Preço, lucro, estoque e pedidos de cada produto que você vende na Shopee.</p>
+</header>
+<nav role="tablist" id="nav">
+  <button role="tab" data-tab="painel" aria-selected="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4h6v4h-6zM4 20h6v-3H4z"/></svg><span class="l">Painel</span><span class="s">Painel</span></button>
+  <button role="tab" data-tab="produtos" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg><span class="l">Produtos</span><span class="s">Produtos</span></button>
+  <button role="tab" data-tab="baixa" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span class="l">Dar baixa</span><span class="s">Baixa</span></button>
+  <button role="tab" data-tab="novo" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span class="l">Registrar pedido</span><span class="s">Novo pedido</span></button>
+  <button role="tab" data-tab="pedidos" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span class="l">Pedidos</span><span class="s">Pedidos</span></button>
+  <button role="tab" data-tab="compras" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.5 11h11L21 7H6.2M10 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1"/></svg><span class="l">Compras</span><span class="s">Compras</span></button>
+  <button role="tab" data-tab="taxas" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span class="l">Taxas e margem</span><span class="s">Taxas</span></button>
+</nav>
+<main>
+  <div id="status" class="msg i">Carregando seus dados…</div>
+
+  <section id="v-painel">
+    <div class="kpis" id="d-kpis"></div>
+    <div class="dgrid">
+      <div class="panel"><h3>Precisa repor <small id="d-rep-n"></small></h3><div id="d-rep"></div></div>
+      <div class="panel"><h3>Onde está o dinheiro do estoque <small>a preço de custo</small></h3><div id="d-din"></div></div>
+      <div class="panel"><h3>Sem preço de venda <small id="d-sp-n"></small></h3><div id="d-sp"></div></div>
+      <div class="panel"><h3>Últimas movimentações</h3><div id="d-mov"></div></div>
+    </div>
+  </section>
+
+  <section id="v-produtos" class="hide">
+    <div class="bar">
+      <div class="grow"><input id="q" type="search" placeholder="Buscar produto ou código" aria-label="Buscar"></div>
+      <button class="b p" id="add">+ Novo produto</button>
+    </div>
+    <div class="scroll">
+      <table class="stack" id="tp">
+        <thead><tr><th>Produto</th><th class="n">Estoque</th><th>Situação</th><th class="n">Custo un.</th><th class="n">Preço de venda</th><th class="n">Preço sugerido</th><th class="n">Lucro por venda</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty-st hide" id="tp-empty">Nenhum produto ainda. Toque em “Novo produto” para cadastrar.</div>
+    <p class="note">Toque na foto para trocar a imagem. Digite o estoque direto no campo ou use − e +. O lucro já desconta comissão, tarifa fixa da Shopee, embalagem e imposto (ajuste em “Taxas e margem”).</p>
+  </section>
+
+  <section id="v-baixa" class="hide">
+    <div class="card">
+      <h2 style="font-size:22px;margin:0 0 4px">Ler código de barras do produto</h2>
+      <p class="note" style="margin:0 0 14px">Use um leitor de código de barras (USB ou Bluetooth), tire uma foto do código, ou digite o número.</p>
+      <form id="s-form" class="bar" style="margin:0"><div class="grow"><input id="s-code" autocomplete="off" inputmode="numeric" placeholder="Código de barras" aria-label="Código de barras"></div><button class="b">Buscar</button></form>
+      <button class="b" id="s-cam" style="width:100%;margin-top:10px">Tirar foto do código de barras</button>
+      <input type="file" id="s-file" accept="image/*" capture="environment" class="hide">
+      <div id="s-out"></div>
+    </div>
+    <h2 style="font-size:20px;margin:28px 0 8px">Últimas baixas</h2>
+    <div id="s-hist"></div>
+  </section>
+
+  <section id="v-novo" class="hide">
+    <div class="card">
+      <div class="grid">
+        <label>Nº do pedido na Shopee<input id="o-num" placeholder="Ex.: 2511260ABC123"></label>
+        <label>Data<input id="o-date" type="date"></label>
+      </div>
+      <div class="lines" id="o-lines"></div>
+      <button class="b" id="o-addline">+ Outro produto</button>
+      <div class="tot"><span>Total do pedido</span><span class="big" id="o-tot">R$ 0,00</span></div>
+      <div class="tot" style="border:0;padding-top:0"><span class="sub" style="font-size:14px">Lucro estimado</span><span id="o-luc">R$ 0,00</span></div>
+      <div id="o-msg"></div>
+      <div class="acts"><button class="b p" id="o-save">Registrar e dar baixa no estoque</button></div>
+    </div>
+  </section>
+
+  <section id="v-pedidos" class="hide">
+    <div class="scroll">
+    <table class="stack" id="to">
+      <thead><tr><th>Data</th><th>Pedido</th><th>Itens</th><th class="n">Total</th><th class="n">Lucro</th><th>Situação</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div class="empty-st hide" id="to-empty">Nenhum pedido registrado ainda.</div>
+    <p class="note">Cancelar um pedido devolve os itens ao estoque.</p>
+  </section>
+
+  <section id="v-compras" class="hide">
+    <div class="bar">
+      <h2 style="font-size:24px;margin:0;flex:1 1 auto">Investimento em estoque por fornecedor</h2>
+      <button class="b p" id="cp-new">+ Registrar compra</button>
+    </div>
+    <div class="filt">
+      <div class="pre" id="cp-pre">
+        <button data-p="mes">Este mês</button><button data-p="3m">Últimos 3 meses</button><button data-p="6m">Últimos 6 meses</button><button data-p="ano">Este ano</button><button data-p="ano1">Ano passado</button><button data-p="tudo">Tudo</button>
+      </div>
+      <div class="rng"><label>De<input type="date" id="cp-de"></label><label>Até<input type="date" id="cp-ate"></label><label>Fornecedor<select id="cp-ff"><option value="">Todos</option></select></label></div>
+    </div>
+    <div class="ck" id="cp-kpis"></div>
+    <div class="viz">
+      <div class="leg" id="cp-leg"></div>
+      <div class="chart" id="cp-chart"></div>
+      <div class="tip hide" id="cp-tip"></div>
+    </div>
+    <div class="scroll" style="margin-top:18px"><table id="cp-tab"></table></div>
+
+    <div class="card hide" id="cp-form" style="margin-top:24px">
+      <h2 style="font-size:20px;margin:0 0 12px">Nova compra</h2>
+      <div class="grid">
+        <label>Fornecedor<input id="cp-forn" list="cp-fl" placeholder="Ex.: Jimo Química"></label>
+        <label>Data da compra<input id="cp-data" type="date"></label>
+        <label>Nº da nota ou orçamento<input id="cp-doc" placeholder="Opcional"></label>
+      </div>
+      <datalist id="cp-fl"></datalist>
+      <p class="note" style="margin:14px 0 6px">Produtos comprados (em unidades). Deixe sem produtos para lançar só o valor.</p>
+      <div id="cp-lines"></div>
+      <button class="b" id="cp-addline">+ Produto</button>
+      <div class="grid" style="margin-top:12px">
+        <label>Frete e outras despesas (R$)<input id="cp-frete" inputmode="decimal" placeholder="0,00"></label>
+        <label>Valor total (R$)<input id="cp-total" inputmode="decimal" placeholder="0,00"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="cp-est" checked> Somar as unidades ao estoque</label>
+      <label class="chk"><input type="checkbox" id="cp-cus" checked> Atualizar o custo dos produtos com o desta compra</label>
+      <div id="cp-msg"></div>
+      <div class="acts"><button class="b" id="cp-cancel">Cancelar</button><button class="b p" id="cp-save">Salvar compra</button></div>
+    </div>
+
+    <h2 style="font-size:20px;margin:28px 0 8px">Compras do período</h2>
+    <div class="scroll"><table class="stack" id="cp-list">
+      <thead><tr><th>Data</th><th>Fornecedor</th><th>Documento</th><th>Itens</th><th class="n">Valor</th><th></th></tr></thead><tbody></tbody>
+    </table></div>
+    <div class="empty-st hide" id="cp-empty">Nenhuma compra registrada ainda.</div>
+    <p class="note">Excluir uma compra que somou ao estoque tira essas unidades do estoque de novo.</p>
+  </section>
+
+  <section id="v-taxas" class="hide">
+    <div class="card">
+      <div class="grid">
+        <label>Margem que você quer (%)<input id="c-margem" inputmode="decimal"></label>
+        <label>Imposto sobre a venda (%)<input id="c-imp" inputmode="decimal" placeholder="Ex.: 6 no Simples"></label>
+        <label>Embalagem por unidade (R$)<input id="c-emb" inputmode="decimal" placeholder="0,00"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="c-cpf"> Vendo como CPF e passei de 450 pedidos em 90 dias (+R$ 3 por item)</label>
+      <div id="c-msg"></div>
+      <div class="acts"><button class="b p" id="c-save">Salvar</button></div>
+    </div>
+    <h2 style="font-size:20px;margin:28px 0 8px">Tabela de comissão da Shopee usada nos cálculos</h2>
+    <div class="scroll"><table style="max-width:720px">
+      <thead><tr><th>Preço do item</th><th class="n">Comissão</th><th class="n">Tarifa fixa por item</th></tr></thead>
+      <tbody>
+        <tr><td>Abaixo de R$ 9</td><td class="n">20%</td><td class="n">metade do preço</td></tr>
+        <tr><td>R$ 9 a R$ 79,99</td><td class="n">20%</td><td class="n">R$ 4,50</td></tr>
+        <tr><td>R$ 80 a R$ 99,99</td><td class="n">14%</td><td class="n">R$ 16,00</td></tr>
+        <tr><td>R$ 100 a R$ 199,99</td><td class="n">14%</td><td class="n">R$ 20,00</td></tr>
+        <tr><td>R$ 200 ou mais</td><td class="n">14%</td><td class="n">R$ 26,00</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Regras em vigor desde 01/10/2026, segundo a política de comissão divulgada pela Shopee. A comissão é sobre o preço do produto, sem frete. A Shopee pode mudar as taxas: confira na sua Central do Vendedor.</p>
+    <p class="note">O preço sugerido é o menor preço que entrega a margem que você quer depois de todas as taxas, arredondado para terminar em ,90. Ele respeita a faixa: se passar de R$ 79,99 a tarifa fixa sobe para R$ 16, então o cálculo testa cada faixa.</p>
+  </section>
+</main>
+
+<button type="button" class="fab" id="fab" aria-label="Dar baixa: ler código de barras"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Dar baixa</span></button>
+<input type="file" id="pick" accept="image/png,image/jpeg,image/webp,image/gif" class="hide">
+
+<dialog id="dlg">
+  <form id="f" method="dialog">
+    <div class="dtop">
+      <button type="button" class="ph big" id="f-ph" aria-label="Foto do produto"></button>
+      <div><h2 id="f-title" style="margin:0">Produto</h2><button type="button" class="lnk" id="f-photo">Escolher foto</button> <button type="button" class="lnk hide" id="f-nophoto" style="color:var(--mut)">Remover foto</button></div>
+    </div>
+    <div class="grid">
+      <label style="grid-column:1/-1">Nome<input id="f-nome" required></label>
+      <label>Código<input id="f-cod" required></label>
+      <label>Embalagem do fornecedor<input id="f-emb" placeholder="Ex.: CX.12"></label>
+      <label>Custo por unidade (R$)<input id="f-custo" inputmode="decimal" placeholder="0,00"></label>
+      <label>Preço de venda (R$)<input id="f-preco" inputmode="decimal" placeholder="0,00"></label>
+      <label>Estoque (unidades)<input id="f-est" type="number" step="1"></label>
+      <label>Avisar quando chegar a<input id="f-min" type="number" min="0" step="1"></label>
+      <label>Código de barras (EAN)<input id="f-ean" inputmode="numeric" placeholder="Opcional"></label>
+    </div>
+    <div class="sug" id="f-sug"></div>
+    <div class="calc">
+      <div class="rec"><small>Quanto você recebe</small><b id="r-rec">–</b><small>da Shopee</small></div>
+      <div class="lu"><small>Lucro por venda</small><b id="r-luc">–</b></div>
+      <div class="lu"><small>Margem</small><b id="r-mar">–</b></div>
+    </div>
+    <div class="det" id="r-det"></div>
+    <div class="kits">
+      <h3>Vender em kit</h3>
+      <p class="note" style="margin:0">Ex.: kit com 12 unidades. Cada kit vendido tira essa quantidade do estoque.</p>
+      <div id="f-kits"></div>
+      <button type="button" class="b" id="f-addkit" style="margin-top:8px">+ Adicionar kit</button>
+    </div>
+    <div id="f-msg"></div>
+    <div class="acts"><button type="button" class="b d" id="f-del">Excluir</button><span class="sp"></span><button type="button" class="b" id="f-cancel">Cancelar</button><button type="submit" class="b p" id="f-ok">Salvar</button></div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

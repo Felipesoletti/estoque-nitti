@@ -1,0 +1,6 @@
+# Dados da loja: nunca enviar ao GitHub
+dados-*.sql
+*.sqlite
+.wrangler/
+.dev.vars
+node_modules/
