@@ -454,7 +454,7 @@ $('#v-painel').addEventListener('click',e=>{const g=e.target.closest('[data-go]'
 
 /* ---------- modo caixa ---------- */
 const cx=$('#caixa'),cxIn=$('#cx-in'),cxLast=$('#cx-last');
-let cxOn=false,cxQ=1,cxSess=[],cxLocal={},cxFila=Promise.resolve(),cxAudio=null,cxT0=0,cxTimer=0,cxDigitar=false;
+let cxOn=false,cxQ=1,cxLocal={},cxFila=Promise.resolve(),cxAudio=null,cxT0=0,cxTimer=0,cxDigitar=false;
 function cxSom(ok){
   try{cxAudio=cxAudio||new (window.AudioContext||window.webkitAudioContext)();if(cxAudio.state==='suspended')cxAudio.resume();
     const tons=ok?[[1950,0,.09]]:[[330,0,.14],[220,.17,.22]];
@@ -467,20 +467,23 @@ setInterval(cxFoco,600);
 function abrirCaixa(){
   cx.classList.remove('hide');document.body.classList.add('cx-on');cxOn=true;
   try{if(location.hash!=='#caixa')history.replaceState(null,'',location.pathname+location.search+'#caixa')}catch(e){}
-  if(!cxSess.length)cxIdle();cxRender();setTimeout(cxFoco,50);
+  cxIdle();cxRender();setTimeout(cxFoco,50);
 }
 function fecharCaixa(){
   cxOn=false;cx.classList.add('hide');document.body.classList.remove('cx-on');cxCamStop();
   try{if(location.hash==='#caixa')history.replaceState(null,'',location.pathname+location.search)}catch(e){}show('painel');
 }
-function cxIdle(){cxLast.className='cx-last';cxLast.innerHTML=`<div class="idle">Bipe um produto</div><div class="hint">Cada leitura dá baixa na hora e toca o BIP. Para baixar várias unidades, escolha a quantidade embaixo antes de ler, ou digite 3* antes do código.</div>`}
+function cxIdle(){cxLast.className='cx-last';const u=baixas.filter(x=>!x.desfeita).sort((a,b)=>(b.criado||0)-(a.criado||0))[0];const p=u&&prods.find(y=>y.id===u.codigo);
+  cxLast.innerHTML=p?`<div class="img">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'sem foto'}</div><h2>${esc(p.nome)}</h2><div class="rest">${esc(p.estoque??0)} em estoque</div>`:'<svg class="bc" viewBox="0 0 120 60" aria-hidden="true"><g fill="currentColor"><rect x="4" y="4" width="4" height="52"/><rect x="12" y="4" width="2" height="52"/><rect x="18" y="4" width="6" height="52"/><rect x="28" y="4" width="2" height="52"/><rect x="34" y="4" width="4" height="52"/><rect x="42" y="4" width="2" height="52"/><rect x="48" y="4" width="6" height="52"/><rect x="58" y="4" width="2" height="52"/><rect x="64" y="4" width="4" height="52"/><rect x="72" y="4" width="2" height="52"/><rect x="78" y="4" width="6" height="52"/><rect x="88" y="4" width="2" height="52"/><rect x="94" y="4" width="4" height="52"/><rect x="102" y="4" width="2" height="52"/><rect x="108" y="4" width="6" height="52"/></g></svg>'}
 function cxSetQ(q){cxQ=q;document.querySelectorAll('#cx-q button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===q))}
 function cxRender(){
-  const vivos=cxSess.filter(x=>!x.des);
-  $('#cx-un').textContent=vivos.reduce((a,x)=>a+x.qtd,0).toLocaleString('pt-BR');$('#cx-n').textContent=vivos.length;
-  $('#cx-list').innerHTML=cxSess.length?[...cxSess].reverse().map(x=>`<div class="cx-row ${x.des?'des':''}"><b>${esc(x.qtd)}×</b><span>${esc(x.nome)}</span><time>${esc(new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</time></div>`).join(''):'<p class="note" style="color:#8a8178">Nenhuma leitura ainda.</p>';
+  if(!cxOn)return;const hoje=new Date().toDateString();
+  const hj=baixas.filter(x=>!x.desfeita&&new Date(x.criado).toDateString()===hoje);
+  $('#cx-un').textContent=hj.reduce((a,x)=>a+(x.qtd||0),0).toLocaleString('pt-BR');$('#cx-n').textContent=hj.length;
+  const l=[...baixas].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,20);
+  $('#cx-list').innerHTML=l.length?l.map(x=>{const p=prods.find(y=>y.id===x.codigo);return `<div class="cx-it ${x.desfeita?'des':''}" data-id="${esc(x.id)}"><div class="im">${p&&okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="" loading="lazy">`:''}</div><div class="tx"><div class="nm">${esc(x.nome)}</div><div class="mt">${esc(new Date(x.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.desfeita?' · cancelada':''}</div></div><span class="qq">−${esc(x.qtd)}</span>${x.desfeita?'':'<button type="button" class="cn" data-a="cancelar">Cancelar</button>'}</div>`}).join(''):'<p style="color:#8a8178;font-size:14px">Nenhuma leitura ainda.</p>';
 }
-function cxStatus(t,off){const s=$('#cx-st');s.classList.toggle('off',!!off);s.lastElementChild.textContent=t}
+function cxStatus(t,off){if(!$('#cx-st'))return;const s=$('#cx-st');s.classList.toggle('off',!!off);s.lastElementChild.textContent=t}
 function cxErro(titulo,detalhe,extra=''){cxSom(false);cxLast.className='cx-last err';cxLast.innerHTML=`<div class="q">${esc(titulo)}</div>${detalhe?`<div class="rest">${esc(detalhe)}</div>`:''}${extra}`}
 function cxLer(bruto){
   let txt=String(bruto||'').trim();if(!txt)return;let q=cxQ;
@@ -497,7 +500,6 @@ async function cxProcessar(code,q){
   const ok=await write(()=>P(p.id).update({estoque:base-q}))&&await write(async()=>{ref=await db.collection('baixas').add({codigo:p.id,nome:p.nome,qtd:q,desc:`${q} un. (caixa)`,criado:Date.now()})});
   if(!ok)return cxErro('Não foi possível salvar','Verifique a conexão e leia de novo.');
   cxLocal[p.id]={v:base-q,t:Date.now()};
-  cxSess.push({bid:ref&&ref.id,id:p.id,nome:p.nome,qtd:q,t:Date.now()});
   cxSom(true);
   const rest=base-q,low=rest<=(p.minimo??5);
   cxLast.className='cx-last ok';
@@ -509,7 +511,7 @@ cxIn.addEventListener('input',()=>{
   if(!cxT0)cxT0=Date.now();clearTimeout(cxTimer);
   cxTimer=setTimeout(()=>{const v=cxIn.value;if(!cxDigitar&&v.replace(/\D/g,'').length>=8&&Date.now()-cxT0<900){cxIn.value='';cxLer(v)}cxT0=0},150);
 });
-cx.addEventListener('mousedown',e=>{if(e.target.closest('#cx-q button,.cx-acts button'))e.preventDefault()});
+cx.addEventListener('mousedown',e=>{if(e.target.closest('#cx-q button'))e.preventDefault()});
 document.addEventListener('keydown',e=>{
   if(!cxOn||e.target===cxIn||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target.closest&&e.target.closest('#cx-last select'))return;
@@ -526,16 +528,20 @@ cxLast.addEventListener('change',async e=>{
   if(await write(()=>P(p.id).update(upd))){Object.assign(p,upd);cxLer(code)}
 });
 $('#cx-fechar').onclick=fecharCaixa;
-$('#cx-novo').onclick=()=>{cxSess=[];cxRender();cxIdle()};
-$('#cx-undo').onclick=async()=>{
-  const x=[...cxSess].reverse().find(y=>!y.des);if(!x)return;const p=prods.find(y=>y.id===x.id);
-  const loc=cxLocal[x.id];const base=loc&&Date.now()-loc.t<10000?loc.v:(p?.estoque||0);
-  let ok=!p||await write(()=>P(x.id).update({estoque:base+x.qtd}));
-  if(ok&&x.bid)await write(()=>db.collection('baixas').doc(x.bid).update({desfeita:true}));
-  if(ok){x.des=true;cxLocal[x.id]={v:base+x.qtd,t:Date.now()};cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<div class="idle">Desfeito: ${esc(x.qtd)}× ${esc(x.nome)}</div><div class="hint">As unidades voltaram para o estoque.</div>`}
-};
+
+async function cxCancelar(x){
+  if(!x||x.desfeita)return false;const p=prods.find(y=>y.id===x.codigo);
+  const loc=cxLocal[x.codigo];const base=loc&&Date.now()-loc.t<10000?loc.v:(p?.estoque||0);
+  const ok=(!p||await write(()=>P(x.codigo).update({estoque:base+(x.qtd||0)})))&&await write(()=>db.collection('baixas').doc(x.id).update({desfeita:true}));
+  if(ok){cxLocal[x.codigo]={v:base+(x.qtd||0),t:Date.now()};x.desfeita=true;cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<h2>Leitura cancelada</h2><div class="rest">${esc(x.qtd)}× ${esc(x.nome)} voltou para o estoque.</div>`}
+  return ok;
+}
+$('#cx-list').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a=cancelar]');if(!b)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Cancelar'}},4000);return}
+  b.disabled=true;await cxCancelar(baixas.find(y=>y.id===b.closest('.cx-it').dataset.id));
+});
 $('#cx-dig').onclick=()=>{cxDigitar=!cxDigitar;cxIn.setAttribute('inputmode',cxDigitar?'numeric':'none');$('#cx-dig').textContent=cxDigitar?'Leitor':'Digitar';cxIn.placeholder=cxDigitar?'Digite o código e aperte Enter':'Bipe o código de barras…';cxIn.blur();setTimeout(()=>cxIn.focus(),30)};
-$('#cx-foto').onclick=()=>$('#cx-file').click();
 document.body.insertAdjacentHTML('beforeend','<input type="file" id="cx-file" accept="image/*" capture="environment" class="hide">');
 $('#cx-file').onchange=async()=>{const f=$('#cx-file').files[0];$('#cx-file').value='';if(!f)return;cxStatus('Lendo a foto…',true);
   try{const codes=await decodePhoto(f);cxStatus('Pronto para ler');if(!codes.length)return cxErro('Não li nenhum código','Tire a foto mais perto, com o código reto e bem iluminado.');const c=codes.find(c=>findProd(c))||codes[0];cxLer(c)}
@@ -547,7 +553,7 @@ $('#cx-camx').onclick=cxCamStop;
 $('#cx-cam').onclick=async()=>{
   if(cxStream)return cxCamStop();
   try{cxStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false})}
-  catch(e){return cxErro('Câmera indisponível',location.hostname.endsWith('claude.ai')||!window.isSecureContext?'Dentro do Claude a câmera ao vivo é bloqueada. Use o leitor, a Foto, ou abra o sistema no site da Cloudflare.':'Permita o uso da câmera no navegador e tente de novo.')}
+  catch(e){cxStream=null;if(e&&e.name==='NotAllowedError'&&!/claude/.test(location.hostname)&&window.isSecureContext&&!window.frameElement&&window.top===window)return cxErro('Câmera bloqueada','Permita o uso da câmera no navegador e toque de novo em Ler com a câmera.');$('#cx-file').click();return}
   const v=$('#cx-vid');v.srcObject=cxStream;$('#cx-camb').classList.remove('hide');try{await v.play()}catch(e){}
   let det=null,Z=null,rd=null;
   if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','upc_a','upc_e','code_39','itf','qr_code']})}catch(e){det=null}}
@@ -589,7 +595,7 @@ renderAll();
   const done=()=>{if(gotP&&gotO){clearTimeout(timer);st.className='msg i hide';if(!canWrite){st.className='msg i';st.textContent='Você pode ver, mas não editar, este estoque.'}}};
   db.doc('config/geral').onSnapshot(s=>{if(s.exists){const d=s.data();cfg={margem:+d.margem||0,imposto:+d.imposto||0,embalagem:+d.embalagem||0,cpfExtra:!!d.cpfExtra}}renderAll()},()=>{});
   db.collection('produtos').onSnapshot(s=>{prods=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)gotP=true;done();renderAll()},e=>{clearTimeout(timer);fail('Erro ao carregar produtos ('+e.code+').')});
-  db.collection('baixas').onSnapshot(s=>{baixas=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();renderKpis()},()=>{});
+  db.collection('baixas').onSnapshot(s=>{baixas=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();renderKpis();cxRender()},()=>{});
   db.collection('compras').onSnapshot(s=>{compras=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{});
   db.collection('pedidos').onSnapshot(s=>{peds=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)gotO=true;done();renderAll()},e=>{clearTimeout(timer);fail('Erro ao carregar pedidos ('+e.code+').')});
 })();

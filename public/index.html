@@ -173,19 +173,32 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 .cx-side{display:flex;flex-direction:column;gap:12px;min-height:0}
 .cx-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cx-tot div{background:#1d1a17;border:1px solid #2c2824;border-radius:14px;padding:12px 14px}
 .cx-tot small{display:block;color:#a89f95;font-size:13px}.cx-tot b{font:700 34px "Inter Tight",Inter;font-variant-numeric:tabular-nums}
-.cx-list{flex:1;overflow:auto;background:#1d1a17;border:1px solid #2c2824;border-radius:14px;padding:4px 14px;min-height:120px}
+.cx-h{margin:4px 0 0;font:600 15px "Inter Tight",Inter;color:#d8d0c6}
+.cx-list{flex:1;overflow:auto;background:#1d1a17;border:1px solid #2c2824;border-radius:14px;padding:4px 12px;min-height:120px}
+.cx-it{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2c2824}.cx-it:last-child{border:0}
+.cx-it .im{flex:none;width:44px;height:44px;border-radius:8px;background:#2c2824;overflow:hidden;display:grid;place-items:center;font-size:10px;color:#8a8178}.cx-it .im img{width:100%;height:100%;object-fit:cover}
+.cx-it .tx{flex:1;min-width:0}.cx-it .nm{font-size:14px;font-weight:600;line-height:1.3;color:#f3efea}.cx-it .mt{font-size:12px;color:#8a8178}
+.cx-it .qq{font:700 18px "Inter Tight",Inter;color:#4fd1a5;white-space:nowrap}
+.cx-it .cn{flex:none;font:600 13px Inter;background:transparent;color:#ff9d96;border:1px solid #5a2a26;border-radius:8px;padding:6px 10px;min-height:38px;cursor:pointer}
+.cx-it .cn.arm{background:#c4241b;color:#fff;border-color:#c4241b}
+.cx-it.des{opacity:.45}.cx-it.des .nm,.cx-it.des .qq{text-decoration:line-through}
+.cx-last .bc{width:min(260px,60%);opacity:.18}
 .cx-row{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #2c2824;font-size:15px}.cx-row:last-child{border:0}
 .cx-row b{min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums;color:#4fd1a5}.cx-row span{flex:1}.cx-row time{color:#8a8178;font-size:13px}
 .cx-row.des{opacity:.45;text-decoration:line-through}
 .cx-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cx-bot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid #2c2824;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.cx-bot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid #2c2824;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .cx-ql{font-size:14px;color:#a89f95}
 .cx-q{display:flex;gap:6px}.cx-q button{min-width:48px;min-height:44px;border-radius:10px;border:1px solid #3a352f;background:#1d1a17;color:#f3efea;font:700 17px Inter;cursor:pointer}
 .cx-q button[aria-pressed=true]{background:#ee4d2d;border-color:#ee4d2d;color:#fff}
-#cx-in{flex:1 1 220px;background:#0d0c0b;color:#f3efea;border:1px solid #3a352f;font-size:18px;letter-spacing:.04em}
-.cx-cam{position:absolute;inset:auto 16px 88px auto;width:min(360px,calc(100vw - 32px));background:#000;border:2px solid #ee4d2d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:2}
+.cx-qr{display:flex;align-items:center;gap:10px}
+.cx-inr{display:flex;gap:8px}
+#cx-in{flex:1;background:#0d0c0b;color:#f3efea;border:2px solid #ee4d2d;font-size:20px;letter-spacing:.04em;min-height:56px}
+.cx-camb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:0;border-radius:14px;background:#ee4d2d;color:#fff;font:700 18px Inter,sans-serif;cursor:pointer}
+.cx-camb:active{transform:scale(.98)}
+.cx-cam{position:absolute;inset:auto 16px 170px auto;width:min(360px,calc(100vw - 32px));background:#000;border:2px solid #ee4d2d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:2}
 .cx-cam video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.cx-cam span{font-size:13px;color:#a89f95;padding:8px 12px}.cx-cam .cx-b{margin:0 12px 12px}
-@media(max-width:800px){.cx-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:10px;gap:10px}.cx-last{padding:16px;gap:6px}.cx-last .img{width:96px;height:96px}.cx-top{padding:10px 12px}.cx-tt{font-size:17px}.cx-b{padding:8px 10px;font-size:13px;min-height:40px}.cx-tot b{font-size:26px}.cx-ql{display:none}.cx-cam{inset:auto 10px 80px 10px;width:auto}}
+@media(max-width:800px){.cx-bot{grid-template-columns:1fr;padding:10px}.cx-qr{justify-content:space-between}.cx-q button{min-width:40px}.cx-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:10px;gap:10px}.cx-last{padding:16px;gap:6px}.cx-last .img{width:96px;height:96px}.cx-top{padding:10px 12px}.cx-tt{font-size:17px}.cx-b{padding:8px 10px;font-size:13px;min-height:40px}.cx-tot b{font-size:26px}.cx-cam{inset:70px 10px auto 10px;width:auto}}
 .hide{display:none!important}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td.first{padding-inline-start:0}.stack td.first::before{display:none}.stack td:empty{display:none}.stack .stock{justify-content:flex-start}.stack td.n{text-align:start}.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
@@ -355,23 +368,21 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
     <b class="cx-tt">Modo caixa</b>
     <span class="cx-st" id="cx-st"><i></i><span>Pronto para ler</span></span>
     <span class="cx-sp"></span>
-    <button type="button" class="cx-b" id="cx-cam">Câmera</button>
-    <button type="button" class="cx-b" id="cx-foto">Foto</button>
-    <button type="button" class="cx-b" id="cx-dig">Digitar</button>
     <button type="button" class="cx-b cx-x" id="cx-fechar">Sair do caixa</button>
   </div>
   <div class="cx-main">
     <section class="cx-last" id="cx-last" aria-live="assertive"></section>
     <aside class="cx-side">
-      <div class="cx-tot"><div><small>Unidades baixadas</small><b id="cx-un">0</b></div><div><small>Leituras</small><b id="cx-n">0</b></div></div>
+      <div class="cx-tot"><div><small>Unidades baixadas hoje</small><b id="cx-un">0</b></div><div><small>Leituras hoje</small><b id="cx-n">0</b></div></div>
+      <h3 class="cx-h">Últimos produtos lidos</h3>
       <div class="cx-list" id="cx-list"></div>
-      <div class="cx-acts"><button type="button" class="cx-b" id="cx-undo">Desfazer último</button><button type="button" class="cx-b" id="cx-novo">Limpar lista</button></div>
     </aside>
   </div>
   <div class="cx-bot">
-    <span class="cx-ql">Quantidade da próxima leitura</span>
-    <div class="cx-q" id="cx-q"><button type="button" data-q="1" aria-pressed="true">1</button><button type="button" data-q="2">2</button><button type="button" data-q="3">3</button><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="12">12</button></div>
-    <input id="cx-in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código lido" placeholder="Bipe o código de barras…">
+    <div class="cx-qr"><span class="cx-ql">Quantidade</span>
+    <div class="cx-q" id="cx-q"><button type="button" data-q="1" aria-pressed="true">1</button><button type="button" data-q="2">2</button><button type="button" data-q="3">3</button><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="12">12</button></div></div>
+    <div class="cx-inr"><input id="cx-in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código lido" placeholder="Bipe o código de barras…"><button type="button" class="cx-b cx-dig" id="cx-dig">Digitar</button></div>
+    <button type="button" class="cx-camb" id="cx-cam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Ler com a câmera</span></button>
   </div>
   <div class="cx-cam hide" id="cx-camb"><video id="cx-vid" playsinline muted></video><span>Aponte para o código de barras</span><button type="button" class="cx-b" id="cx-camx">Fechar câmera</button></div>
 </div>

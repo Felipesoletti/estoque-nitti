@@ -172,19 +172,32 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 .cx-side{display:flex;flex-direction:column;gap:12px;min-height:0}
 .cx-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cx-tot div{background:#1d1a17;border:1px solid #2c2824;border-radius:14px;padding:12px 14px}
 .cx-tot small{display:block;color:#a89f95;font-size:13px}.cx-tot b{font:700 34px "Inter Tight",Inter;font-variant-numeric:tabular-nums}
-.cx-list{flex:1;overflow:auto;background:#1d1a17;border:1px solid #2c2824;border-radius:14px;padding:4px 14px;min-height:120px}
+.cx-h{margin:4px 0 0;font:600 15px "Inter Tight",Inter;color:#d8d0c6}
+.cx-list{flex:1;overflow:auto;background:#1d1a17;border:1px solid #2c2824;border-radius:14px;padding:4px 12px;min-height:120px}
+.cx-it{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2c2824}.cx-it:last-child{border:0}
+.cx-it .im{flex:none;width:44px;height:44px;border-radius:8px;background:#2c2824;overflow:hidden;display:grid;place-items:center;font-size:10px;color:#8a8178}.cx-it .im img{width:100%;height:100%;object-fit:cover}
+.cx-it .tx{flex:1;min-width:0}.cx-it .nm{font-size:14px;font-weight:600;line-height:1.3;color:#f3efea}.cx-it .mt{font-size:12px;color:#8a8178}
+.cx-it .qq{font:700 18px "Inter Tight",Inter;color:#4fd1a5;white-space:nowrap}
+.cx-it .cn{flex:none;font:600 13px Inter;background:transparent;color:#ff9d96;border:1px solid #5a2a26;border-radius:8px;padding:6px 10px;min-height:38px;cursor:pointer}
+.cx-it .cn.arm{background:#c4241b;color:#fff;border-color:#c4241b}
+.cx-it.des{opacity:.45}.cx-it.des .nm,.cx-it.des .qq{text-decoration:line-through}
+.cx-last .bc{width:min(260px,60%);opacity:.18}
 .cx-row{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #2c2824;font-size:15px}.cx-row:last-child{border:0}
 .cx-row b{min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums;color:#4fd1a5}.cx-row span{flex:1}.cx-row time{color:#8a8178;font-size:13px}
 .cx-row.des{opacity:.45;text-decoration:line-through}
 .cx-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cx-bot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid #2c2824;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.cx-bot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid #2c2824;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .cx-ql{font-size:14px;color:#a89f95}
 .cx-q{display:flex;gap:6px}.cx-q button{min-width:48px;min-height:44px;border-radius:10px;border:1px solid #3a352f;background:#1d1a17;color:#f3efea;font:700 17px Inter;cursor:pointer}
 .cx-q button[aria-pressed=true]{background:#ee4d2d;border-color:#ee4d2d;color:#fff}
-#cx-in{flex:1 1 220px;background:#0d0c0b;color:#f3efea;border:1px solid #3a352f;font-size:18px;letter-spacing:.04em}
-.cx-cam{position:absolute;inset:auto 16px 88px auto;width:min(360px,calc(100vw - 32px));background:#000;border:2px solid #ee4d2d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:2}
+.cx-qr{display:flex;align-items:center;gap:10px}
+.cx-inr{display:flex;gap:8px}
+#cx-in{flex:1;background:#0d0c0b;color:#f3efea;border:2px solid #ee4d2d;font-size:20px;letter-spacing:.04em;min-height:56px}
+.cx-camb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:0;border-radius:14px;background:#ee4d2d;color:#fff;font:700 18px Inter,sans-serif;cursor:pointer}
+.cx-camb:active{transform:scale(.98)}
+.cx-cam{position:absolute;inset:auto 16px 170px auto;width:min(360px,calc(100vw - 32px));background:#000;border:2px solid #ee4d2d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:2}
 .cx-cam video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.cx-cam span{font-size:13px;color:#a89f95;padding:8px 12px}.cx-cam .cx-b{margin:0 12px 12px}
-@media(max-width:800px){.cx-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:10px;gap:10px}.cx-last{padding:16px;gap:6px}.cx-last .img{width:96px;height:96px}.cx-top{padding:10px 12px}.cx-tt{font-size:17px}.cx-b{padding:8px 10px;font-size:13px;min-height:40px}.cx-tot b{font-size:26px}.cx-ql{display:none}.cx-cam{inset:auto 10px 80px 10px;width:auto}}
+@media(max-width:800px){.cx-bot{grid-template-columns:1fr;padding:10px}.cx-qr{justify-content:space-between}.cx-q button{min-width:40px}.cx-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:10px;gap:10px}.cx-last{padding:16px;gap:6px}.cx-last .img{width:96px;height:96px}.cx-top{padding:10px 12px}.cx-tt{font-size:17px}.cx-b{padding:8px 10px;font-size:13px;min-height:40px}.cx-tot b{font-size:26px}.cx-cam{inset:70px 10px auto 10px;width:auto}}
 .hide{display:none!important}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td.first{padding-inline-start:0}.stack td.first::before{display:none}.stack td:empty{display:none}.stack .stock{justify-content:flex-start}.stack td.n{text-align:start}.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
@@ -353,23 +366,21 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
     <b class="cx-tt">Modo caixa</b>
     <span class="cx-st" id="cx-st"><i></i><span>Pronto para ler</span></span>
     <span class="cx-sp"></span>
-    <button type="button" class="cx-b" id="cx-cam">Câmera</button>
-    <button type="button" class="cx-b" id="cx-foto">Foto</button>
-    <button type="button" class="cx-b" id="cx-dig">Digitar</button>
     <button type="button" class="cx-b cx-x" id="cx-fechar">Sair do caixa</button>
   </div>
   <div class="cx-main">
     <section class="cx-last" id="cx-last" aria-live="assertive"></section>
     <aside class="cx-side">
-      <div class="cx-tot"><div><small>Unidades baixadas</small><b id="cx-un">0</b></div><div><small>Leituras</small><b id="cx-n">0</b></div></div>
+      <div class="cx-tot"><div><small>Unidades baixadas hoje</small><b id="cx-un">0</b></div><div><small>Leituras hoje</small><b id="cx-n">0</b></div></div>
+      <h3 class="cx-h">Últimos produtos lidos</h3>
       <div class="cx-list" id="cx-list"></div>
-      <div class="cx-acts"><button type="button" class="cx-b" id="cx-undo">Desfazer último</button><button type="button" class="cx-b" id="cx-novo">Limpar lista</button></div>
     </aside>
   </div>
   <div class="cx-bot">
-    <span class="cx-ql">Quantidade da próxima leitura</span>
-    <div class="cx-q" id="cx-q"><button type="button" data-q="1" aria-pressed="true">1</button><button type="button" data-q="2">2</button><button type="button" data-q="3">3</button><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="12">12</button></div>
-    <input id="cx-in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código lido" placeholder="Bipe o código de barras…">
+    <div class="cx-qr"><span class="cx-ql">Quantidade</span>
+    <div class="cx-q" id="cx-q"><button type="button" data-q="1" aria-pressed="true">1</button><button type="button" data-q="2">2</button><button type="button" data-q="3">3</button><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="12">12</button></div></div>
+    <div class="cx-inr"><input id="cx-in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código lido" placeholder="Bipe o código de barras…"><button type="button" class="cx-b cx-dig" id="cx-dig">Digitar</button></div>
+    <button type="button" class="cx-camb" id="cx-cam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Ler com a câmera</span></button>
   </div>
   <div class="cx-cam hide" id="cx-camb"><video id="cx-vid" playsinline muted></video><span>Aponte para o código de barras</span><button type="button" class="cx-b" id="cx-camx">Fechar câmera</button></div>
 </div>
@@ -867,7 +878,7 @@ $('#v-painel').addEventListener('click',e=>{const g=e.target.closest('[data-go]'
 
 /* ---------- modo caixa ---------- */
 const cx=$('#caixa'),cxIn=$('#cx-in'),cxLast=$('#cx-last');
-let cxOn=false,cxQ=1,cxSess=[],cxLocal={},cxFila=Promise.resolve(),cxAudio=null,cxT0=0,cxTimer=0,cxDigitar=false;
+let cxOn=false,cxQ=1,cxLocal={},cxFila=Promise.resolve(),cxAudio=null,cxT0=0,cxTimer=0,cxDigitar=false;
 function cxSom(ok){
   try{cxAudio=cxAudio||new (window.AudioContext||window.webkitAudioContext)();if(cxAudio.state==='suspended')cxAudio.resume();
     const tons=ok?[[1950,0,.09]]:[[330,0,.14],[220,.17,.22]];
@@ -880,20 +891,23 @@ setInterval(cxFoco,600);
 function abrirCaixa(){
   cx.classList.remove('hide');document.body.classList.add('cx-on');cxOn=true;
   try{if(location.hash!=='#caixa')history.replaceState(null,'',location.pathname+location.search+'#caixa')}catch(e){}
-  if(!cxSess.length)cxIdle();cxRender();setTimeout(cxFoco,50);
+  cxIdle();cxRender();setTimeout(cxFoco,50);
 }
 function fecharCaixa(){
   cxOn=false;cx.classList.add('hide');document.body.classList.remove('cx-on');cxCamStop();
   try{if(location.hash==='#caixa')history.replaceState(null,'',location.pathname+location.search)}catch(e){}show('painel');
 }
-function cxIdle(){cxLast.className='cx-last';cxLast.innerHTML=`<div class="idle">Bipe um produto</div><div class="hint">Cada leitura dá baixa na hora e toca o BIP. Para baixar várias unidades, escolha a quantidade embaixo antes de ler, ou digite 3* antes do código.</div>`}
+function cxIdle(){cxLast.className='cx-last';const u=baixas.filter(x=>!x.desfeita).sort((a,b)=>(b.criado||0)-(a.criado||0))[0];const p=u&&prods.find(y=>y.id===u.codigo);
+  cxLast.innerHTML=p?`<div class="img">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'sem foto'}</div><h2>${esc(p.nome)}</h2><div class="rest">${esc(p.estoque??0)} em estoque</div>`:'<svg class="bc" viewBox="0 0 120 60" aria-hidden="true"><g fill="currentColor"><rect x="4" y="4" width="4" height="52"/><rect x="12" y="4" width="2" height="52"/><rect x="18" y="4" width="6" height="52"/><rect x="28" y="4" width="2" height="52"/><rect x="34" y="4" width="4" height="52"/><rect x="42" y="4" width="2" height="52"/><rect x="48" y="4" width="6" height="52"/><rect x="58" y="4" width="2" height="52"/><rect x="64" y="4" width="4" height="52"/><rect x="72" y="4" width="2" height="52"/><rect x="78" y="4" width="6" height="52"/><rect x="88" y="4" width="2" height="52"/><rect x="94" y="4" width="4" height="52"/><rect x="102" y="4" width="2" height="52"/><rect x="108" y="4" width="6" height="52"/></g></svg>'}
 function cxSetQ(q){cxQ=q;document.querySelectorAll('#cx-q button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===q))}
 function cxRender(){
-  const vivos=cxSess.filter(x=>!x.des);
-  $('#cx-un').textContent=vivos.reduce((a,x)=>a+x.qtd,0).toLocaleString('pt-BR');$('#cx-n').textContent=vivos.length;
-  $('#cx-list').innerHTML=cxSess.length?[...cxSess].reverse().map(x=>`<div class="cx-row ${x.des?'des':''}"><b>${esc(x.qtd)}×</b><span>${esc(x.nome)}</span><time>${esc(new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</time></div>`).join(''):'<p class="note" style="color:#8a8178">Nenhuma leitura ainda.</p>';
+  if(!cxOn)return;const hoje=new Date().toDateString();
+  const hj=baixas.filter(x=>!x.desfeita&&new Date(x.criado).toDateString()===hoje);
+  $('#cx-un').textContent=hj.reduce((a,x)=>a+(x.qtd||0),0).toLocaleString('pt-BR');$('#cx-n').textContent=hj.length;
+  const l=[...baixas].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,20);
+  $('#cx-list').innerHTML=l.length?l.map(x=>{const p=prods.find(y=>y.id===x.codigo);return `<div class="cx-it ${x.desfeita?'des':''}" data-id="${esc(x.id)}"><div class="im">${p&&okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="" loading="lazy">`:''}</div><div class="tx"><div class="nm">${esc(x.nome)}</div><div class="mt">${esc(new Date(x.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.desfeita?' · cancelada':''}</div></div><span class="qq">−${esc(x.qtd)}</span>${x.desfeita?'':'<button type="button" class="cn" data-a="cancelar">Cancelar</button>'}</div>`}).join(''):'<p style="color:#8a8178;font-size:14px">Nenhuma leitura ainda.</p>';
 }
-function cxStatus(t,off){const s=$('#cx-st');s.classList.toggle('off',!!off);s.lastElementChild.textContent=t}
+function cxStatus(t,off){if(!$('#cx-st'))return;const s=$('#cx-st');s.classList.toggle('off',!!off);s.lastElementChild.textContent=t}
 function cxErro(titulo,detalhe,extra=''){cxSom(false);cxLast.className='cx-last err';cxLast.innerHTML=`<div class="q">${esc(titulo)}</div>${detalhe?`<div class="rest">${esc(detalhe)}</div>`:''}${extra}`}
 function cxLer(bruto){
   let txt=String(bruto||'').trim();if(!txt)return;let q=cxQ;
@@ -910,7 +924,6 @@ async function cxProcessar(code,q){
   const ok=await write(()=>P(p.id).update({estoque:base-q}))&&await write(async()=>{ref=await db.collection('baixas').add({codigo:p.id,nome:p.nome,qtd:q,desc:`${q} un. (caixa)`,criado:Date.now()})});
   if(!ok)return cxErro('Não foi possível salvar','Verifique a conexão e leia de novo.');
   cxLocal[p.id]={v:base-q,t:Date.now()};
-  cxSess.push({bid:ref&&ref.id,id:p.id,nome:p.nome,qtd:q,t:Date.now()});
   cxSom(true);
   const rest=base-q,low=rest<=(p.minimo??5);
   cxLast.className='cx-last ok';
@@ -922,7 +935,7 @@ cxIn.addEventListener('input',()=>{
   if(!cxT0)cxT0=Date.now();clearTimeout(cxTimer);
   cxTimer=setTimeout(()=>{const v=cxIn.value;if(!cxDigitar&&v.replace(/\D/g,'').length>=8&&Date.now()-cxT0<900){cxIn.value='';cxLer(v)}cxT0=0},150);
 });
-cx.addEventListener('mousedown',e=>{if(e.target.closest('#cx-q button,.cx-acts button'))e.preventDefault()});
+cx.addEventListener('mousedown',e=>{if(e.target.closest('#cx-q button'))e.preventDefault()});
 document.addEventListener('keydown',e=>{
   if(!cxOn||e.target===cxIn||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.target.closest&&e.target.closest('#cx-last select'))return;
@@ -939,16 +952,20 @@ cxLast.addEventListener('change',async e=>{
   if(await write(()=>P(p.id).update(upd))){Object.assign(p,upd);cxLer(code)}
 });
 $('#cx-fechar').onclick=fecharCaixa;
-$('#cx-novo').onclick=()=>{cxSess=[];cxRender();cxIdle()};
-$('#cx-undo').onclick=async()=>{
-  const x=[...cxSess].reverse().find(y=>!y.des);if(!x)return;const p=prods.find(y=>y.id===x.id);
-  const loc=cxLocal[x.id];const base=loc&&Date.now()-loc.t<10000?loc.v:(p?.estoque||0);
-  let ok=!p||await write(()=>P(x.id).update({estoque:base+x.qtd}));
-  if(ok&&x.bid)await write(()=>db.collection('baixas').doc(x.bid).update({desfeita:true}));
-  if(ok){x.des=true;cxLocal[x.id]={v:base+x.qtd,t:Date.now()};cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<div class="idle">Desfeito: ${esc(x.qtd)}× ${esc(x.nome)}</div><div class="hint">As unidades voltaram para o estoque.</div>`}
-};
+
+async function cxCancelar(x){
+  if(!x||x.desfeita)return false;const p=prods.find(y=>y.id===x.codigo);
+  const loc=cxLocal[x.codigo];const base=loc&&Date.now()-loc.t<10000?loc.v:(p?.estoque||0);
+  const ok=(!p||await write(()=>P(x.codigo).update({estoque:base+(x.qtd||0)})))&&await write(()=>db.collection('baixas').doc(x.id).update({desfeita:true}));
+  if(ok){cxLocal[x.codigo]={v:base+(x.qtd||0),t:Date.now()};x.desfeita=true;cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<h2>Leitura cancelada</h2><div class="rest">${esc(x.qtd)}× ${esc(x.nome)} voltou para o estoque.</div>`}
+  return ok;
+}
+$('#cx-list').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a=cancelar]');if(!b)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Cancelar'}},4000);return}
+  b.disabled=true;await cxCancelar(baixas.find(y=>y.id===b.closest('.cx-it').dataset.id));
+});
 $('#cx-dig').onclick=()=>{cxDigitar=!cxDigitar;cxIn.setAttribute('inputmode',cxDigitar?'numeric':'none');$('#cx-dig').textContent=cxDigitar?'Leitor':'Digitar';cxIn.placeholder=cxDigitar?'Digite o código e aperte Enter':'Bipe o código de barras…';cxIn.blur();setTimeout(()=>cxIn.focus(),30)};
-$('#cx-foto').onclick=()=>$('#cx-file').click();
 document.body.insertAdjacentHTML('beforeend','<input type="file" id="cx-file" accept="image/*" capture="environment" class="hide">');
 $('#cx-file').onchange=async()=>{const f=$('#cx-file').files[0];$('#cx-file').value='';if(!f)return;cxStatus('Lendo a foto…',true);
   try{const codes=await decodePhoto(f);cxStatus('Pronto para ler');if(!codes.length)return cxErro('Não li nenhum código','Tire a foto mais perto, com o código reto e bem iluminado.');const c=codes.find(c=>findProd(c))||codes[0];cxLer(c)}
@@ -960,7 +977,7 @@ $('#cx-camx').onclick=cxCamStop;
 $('#cx-cam').onclick=async()=>{
   if(cxStream)return cxCamStop();
   try{cxStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false})}
-  catch(e){return cxErro('Câmera indisponível',location.hostname.endsWith('claude.ai')||!window.isSecureContext?'Dentro do Claude a câmera ao vivo é bloqueada. Use o leitor, a Foto, ou abra o sistema no site da Cloudflare.':'Permita o uso da câmera no navegador e tente de novo.')}
+  catch(e){cxStream=null;if(e&&e.name==='NotAllowedError'&&!/claude/.test(location.hostname)&&window.isSecureContext&&!window.frameElement&&window.top===window)return cxErro('Câmera bloqueada','Permita o uso da câmera no navegador e toque de novo em Ler com a câmera.');$('#cx-file').click();return}
   const v=$('#cx-vid');v.srcObject=cxStream;$('#cx-camb').classList.remove('hide');try{await v.play()}catch(e){}
   let det=null,Z=null,rd=null;
   if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','upc_a','upc_e','code_39','itf','qr_code']})}catch(e){det=null}}
@@ -1002,7 +1019,7 @@ renderAll();
   const done=()=>{if(gotP&&gotO){clearTimeout(timer);st.className='msg i hide';if(!canWrite){st.className='msg i';st.textContent='Você pode ver, mas não editar, este estoque.'}}};
   db.doc('config/geral').onSnapshot(s=>{if(s.exists){const d=s.data();cfg={margem:+d.margem||0,imposto:+d.imposto||0,embalagem:+d.embalagem||0,cpfExtra:!!d.cpfExtra}}renderAll()},()=>{});
   db.collection('produtos').onSnapshot(s=>{prods=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)gotP=true;done();renderAll()},e=>{clearTimeout(timer);fail('Erro ao carregar produtos ('+e.code+').')});
-  db.collection('baixas').onSnapshot(s=>{baixas=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();renderKpis()},()=>{});
+  db.collection('baixas').onSnapshot(s=>{baixas=s.docs.map(d=>({id:d.id,...d.data()}));renderHist();renderKpis();cxRender()},()=>{});
   db.collection('compras').onSnapshot(s=>{compras=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},()=>{});
   db.collection('pedidos').onSnapshot(s=>{peds=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)gotO=true;done();renderAll()},e=>{clearTimeout(timer);fail('Erro ao carregar pedidos ('+e.code+').')});
 })();
