@@ -21,14 +21,14 @@ h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
 header{background:var(--acc);color:#fff;padding:28px max(5vw,16px) 22px}
 h1{margin:0 0 4px;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
 header p{margin:0;opacity:.9;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:left;font:inherit;color:inherit}
 button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--acc)}
-.kpi .big{font-size:clamp(22px,2.6vw,28px);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .big{font-size:clamp(20px,2.2vw,25px);font-weight:700;margin:2px 0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
 .kpi .sm{margin-top:2px}
 .kpi.alert .big{color:var(--bad)}.kpi.good .big{color:var(--ok)}
-.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .panel{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .panel h3{margin:0 0 10px;font:700 17px "Inter Tight",Inter;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .panel h3 small{font:500 13px Inter;color:var(--mut)}
@@ -37,17 +37,17 @@ button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--acc)}
 .hb{margin:8px 0}.hb .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.hb .t span:first-child{min-width:0}.hb .t span:last-child{margin-left:auto}.hb .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .hb .tr{height:10px;background:var(--soft);border-radius:0 4px 4px 0;margin-top:4px}.hb .tr i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}
 .tg{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
-@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi .big{font-size:20px}.dgrid{grid-template-columns:1fr}}
-nav{display:flex;gap:4px;padding:0 max(5vw,16px);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none;scroll-snap-type:x proximity}
+@media(max-width:700px){.kpis{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}.kpi{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:11px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.kpi:last-child{border-bottom:0}.kpi small:first-child{font-size:13.5px;color:var(--ink)}.kpi .big{grid-column:2;grid-row:1/3;font-size:19px;margin:0;text-align:right}.kpi .sm{grid-column:1;font-size:12px;margin:0}.dgrid{grid-template-columns:1fr;gap:12px;margin-top:14px}}
+nav{display:flex;gap:6px;padding:0 max(5vw,16px);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none;scroll-snap-type:x proximity}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:none;display:flex;align-items:center;gap:7px;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px;font:600 15px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:52px;scroll-snap-align:start;white-space:nowrap}
+nav button{flex:none;display:flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;padding:14px 12px;font:600 14px Inter,sans-serif;color:var(--mut);cursor:pointer;min-height:52px;scroll-snap-align:start;white-space:nowrap}
 nav button:hover{color:var(--ink)}
 nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
 nav .s{display:none}
 @media(max-width:700px){
  header{padding:18px 16px 14px}header p{font-size:13px}
- nav{gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06)}
- nav button{flex-direction:column;gap:3px;min-width:64px;min-height:56px;padding:6px 8px;border:0;border-radius:12px;font-size:12px}
+ nav{gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+ nav button{flex-direction:column;gap:4px;min-width:68px;min-height:52px;padding:7px 10px;border:0;border-radius:10px;font-size:11.5px;font-weight:600}
  nav button[aria-selected=true]{background:var(--accs);color:var(--acc)}
  nav .l{display:none}nav .s{display:inline}
  nav{mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
@@ -144,9 +144,9 @@ dialog form{padding:20px}dialog h2{margin:0 0 14px;font-size:22px}
 .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);max-width:720px}
 .fab{display:none}
 @media(max-width:700px){
- .fab{display:flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 20px 0 16px;height:60px;font:700 16px Inter,sans-serif;box-shadow:0 8px 24px rgba(238,77,45,.45),0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+ .fab{display:flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 16px 0 13px;height:48px;font:700 14px Inter,sans-serif;box-shadow:0 8px 24px rgba(238,77,45,.45),0 2px 6px rgba(0,0,0,.2);cursor:pointer}
  .fab:active{transform:scale(.96)}
- main{padding-bottom:110px}
+ main{padding-bottom:90px}
  dialog[open]~.fab,body:has(dialog[open]) .fab{display:none}
 }
 .t-pe{background:var(--accs);color:var(--acc)}
@@ -189,7 +189,7 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 .cx-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cx-bot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid #2c2824;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .cx-ql{font-size:14px;color:#a89f95}
-.cx-q{display:flex;gap:6px}.cx-q button{min-width:48px;min-height:44px;border-radius:10px;border:1px solid #3a352f;background:#1d1a17;color:#f3efea;font:700 17px Inter;cursor:pointer}
+.cx-q{display:flex;gap:8px}.cx-q button{min-width:46px;min-height:42px;border-radius:10px;border:1px solid #3a352f;background:#1d1a17;color:#f3efea;font:700 17px Inter;cursor:pointer}
 .cx-q button[aria-pressed=true]{background:#ee4d2d;border-color:#ee4d2d;color:#fff}
 .cx-qr{display:flex;align-items:center;gap:10px}
 .cx-inr{display:flex;gap:8px}
@@ -198,7 +198,7 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 .cx-camb:active{transform:scale(.98)}
 .cx-cam{position:absolute;inset:auto 16px 170px auto;width:min(360px,calc(100vw - 32px));background:#000;border:2px solid #ee4d2d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:2}
 .cx-cam video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.cx-cam span{font-size:13px;color:#a89f95;padding:8px 12px}.cx-cam .cx-b{margin:0 12px 12px}
-@media(max-width:800px){.cx-bot{grid-template-columns:1fr;padding:10px}.cx-qr{justify-content:space-between}.cx-q button{min-width:40px}.cx-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:10px;gap:10px}.cx-last{padding:16px;gap:6px}.cx-last .img{width:96px;height:96px}.cx-top{padding:10px 12px}.cx-tt{font-size:17px}.cx-b{padding:8px 10px;font-size:13px;min-height:40px}.cx-tot b{font-size:26px}.cx-cam{inset:70px 10px auto 10px;width:auto}}
+@media(max-width:800px){.cx-bot{grid-template-columns:1fr;padding:10px}.cx-qr{justify-content:space-between}.cx-q{gap:5px}.cx-q button{min-width:0;flex:1}.cx-qr{gap:8px}.cx-ql{font-size:13px}.cx-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:10px;gap:10px}.cx-last{padding:16px;gap:6px}.cx-last .img{width:96px;height:96px}.cx-top{padding:10px 12px}.cx-tt{font-size:17px}.cx-b{padding:8px 10px;font-size:13px;min-height:40px}.cx-tot b{font-size:26px}.cx-cam{inset:70px 10px auto 10px;width:auto}}
 .hide{display:none!important}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td.first{padding-inline-start:0}.stack td.first::before{display:none}.stack td:empty{display:none}.stack .stock{justify-content:flex-start}.stack td.n{text-align:start}.calc{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
@@ -212,14 +212,14 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
   <p>Preço, lucro, estoque e pedidos de cada produto que você vende na Shopee.</p>
 </header>
 <nav role="tablist" id="nav">
-  <button role="tab" data-tab="painel" aria-selected="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4h6v4h-6zM4 20h6v-3H4z"/></svg><span class="l">Painel</span><span class="s">Painel</span></button>
-  <button role="tab" data-tab="produtos" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg><span class="l">Produtos</span><span class="s">Produtos</span></button>
-  <button role="tab" data-tab="caixa" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v10H3zM7 20h10M12 16v4M7 10h2M11 10h2M15 10h2"/></svg><span class="l">Modo caixa</span><span class="s">Caixa</span></button>
-  <button role="tab" data-tab="baixa" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span class="l">Dar baixa</span><span class="s">Baixa</span></button>
-  <button role="tab" data-tab="novo" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span class="l">Registrar pedido</span><span class="s">Novo pedido</span></button>
-  <button role="tab" data-tab="pedidos" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span class="l">Pedidos</span><span class="s">Pedidos</span></button>
-  <button role="tab" data-tab="compras" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.5 11h11L21 7H6.2M10 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1"/></svg><span class="l">Compras</span><span class="s">Compras</span></button>
-  <button role="tab" data-tab="taxas" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span class="l">Taxas e margem</span><span class="s">Taxas</span></button>
+  <button role="tab" data-tab="painel" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4h6v4h-6zM4 20h6v-3H4z"/></svg><span class="l">Painel</span><span class="s">Painel</span></button>
+  <button role="tab" data-tab="produtos" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg><span class="l">Produtos</span><span class="s">Produtos</span></button>
+  <button role="tab" data-tab="caixa" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v10H3zM7 20h10M12 16v4M7 10h2M11 10h2M15 10h2"/></svg><span class="l">Modo caixa</span><span class="s">Caixa</span></button>
+  <button role="tab" data-tab="baixa" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span class="l">Dar baixa</span><span class="s">Baixa</span></button>
+  <button role="tab" data-tab="novo" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg><span class="l">Registrar pedido</span><span class="s">Novo pedido</span></button>
+  <button role="tab" data-tab="pedidos" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span class="l">Pedidos</span><span class="s">Pedidos</span></button>
+  <button role="tab" data-tab="compras" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.5 11h11L21 7H6.2M10 20a1 1 0 1 0 0-.1M18 20a1 1 0 1 0 0-.1"/></svg><span class="l">Compras</span><span class="s">Compras</span></button>
+  <button role="tab" data-tab="taxas" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span class="l">Taxas e margem</span><span class="s">Taxas</span></button>
 </nav>
 <main>
   <div id="status" class="msg i">Carregando seus dados…</div>
@@ -382,11 +382,11 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
     <div class="cx-qr"><span class="cx-ql">Quantidade</span>
     <div class="cx-q" id="cx-q"><button type="button" data-q="1" aria-pressed="true">1</button><button type="button" data-q="2">2</button><button type="button" data-q="3">3</button><button type="button" data-q="5">5</button><button type="button" data-q="10">10</button><button type="button" data-q="12">12</button></div></div>
     <div class="cx-inr"><input id="cx-in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Código lido" placeholder="Bipe o código de barras…"><button type="button" class="cx-b cx-dig" id="cx-dig">Digitar</button></div>
-    <button type="button" class="cx-camb" id="cx-cam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Ler com a câmera</span></button>
+    <button type="button" class="cx-camb" id="cx-cam"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Ler com a câmera</span></button>
   </div>
   <div class="cx-cam hide" id="cx-camb"><video id="cx-vid" playsinline muted></video><span>Aponte para o código de barras</span><button type="button" class="cx-b" id="cx-camx">Fechar câmera</button></div>
 </div>
-<button type="button" class="fab" id="fab" aria-label="Dar baixa: ler código de barras"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Dar baixa</span></button>
+<button type="button" class="fab" id="fab" aria-label="Dar baixa: ler código de barras"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Dar baixa</span></button>
 <input type="file" id="pick" accept="image/png,image/jpeg,image/webp,image/gif" class="hide">
 
 <dialog id="dlg">
