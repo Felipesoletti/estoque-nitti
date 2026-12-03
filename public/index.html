@@ -153,7 +153,12 @@ dialog form{padding:20px}dialog h2{margin:0 0 14px;font-size:22px}
 .cx{position:fixed;inset:0;height:100dvh;z-index:50;overflow:hidden;background:#141210;color:#f3efea;display:grid;grid-template-rows:auto 1fr auto;font-family:Inter,system-ui,sans-serif}
 body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 .cx-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #2c2824;padding-top:max(12px,env(safe-area-inset-top))}
-.cx-tt{font:700 20px "Inter Tight",Inter;margin-right:6px}.cx-sp{flex:1}
+.cx-tt{font:700 20px "Inter Tight",Inter;margin-right:6px}
+.cx-modo{display:flex;background:#0d0c0b;border:1px solid #3a352f;border-radius:12px;padding:3px;gap:3px}
+.cx-modo button{border:0;background:transparent;color:#a89f95;font:700 14px Inter;border-radius:9px;padding:8px 14px;min-height:38px;cursor:pointer}
+.cx-modo button[data-m=saida][aria-pressed=true]{background:#ee4d2d;color:#fff}.cx-modo button[data-m=entrada][aria-pressed=true]{background:#1f9d74;color:#fff}
+.cx.ent #cx-in{border-color:#1f9d74}.cx.ent .cx-last.ok .q{color:#7ee0bd}.cx.ent .cx-top{background:#0f2a21}
+.cx-it .qq.mais{color:#7ee0bd}.cx-it .tg{background:#163229;color:#7ee0bd;margin-left:6px;font-size:10.5px}.cx-sp{flex:1}
 .cx-st{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#a89f95}.cx-st i{width:10px;height:10px;border-radius:50%;background:#4fd1a5;box-shadow:0 0 0 4px rgba(79,209,165,.18)}
 .cx-st.off i{background:#ffb35c;box-shadow:0 0 0 4px rgba(255,179,92,.18)}
 .cx-b{font:600 14px Inter,sans-serif;background:#1d1a17;color:#f3efea;border:1px solid #3a352f;border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
@@ -202,7 +207,7 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 .cx-cam{position:absolute;inset:auto 16px 170px auto;width:min(360px,calc(100vw - 32px));background:#000;border:2px solid #ee4d2d;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:2}
 .cx-cam video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.cx-cam span{font-size:13px;color:#a89f95;padding:8px 12px}.cx-cam .cx-b{margin:0 12px 12px}
 @media(max-width:800px){
- .cx-top{padding:10px 12px;gap:6px}.cx-tt{font-size:17px}.cx-st{font-size:13px}.cx-x{padding:7px 12px;font-size:13px;min-height:38px}
+ .cx-top{padding:10px 12px;gap:6px}.cx-modo{order:5;width:100%}.cx-modo button{flex:1}.cx-tt{font-size:17px}.cx-st{font-size:13px}.cx-x{padding:7px 12px;font-size:13px;min-height:38px}
  .cx-main{display:flex;flex-direction:column;padding:10px 12px;gap:10px}
  .cx-last{flex:none;display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"i n q" "i r q";align-items:center;justify-items:start;text-align:left;padding:10px 12px;column-gap:12px;row-gap:2px;border-radius:14px}
  .cx-last .img{grid-area:i;width:56px;height:56px;border-radius:10px}
@@ -282,7 +287,7 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
       <input type="file" id="s-file" accept="image/*" capture="environment" class="hide">
       <div id="s-out"></div>
     </div>
-    <h2 style="font-size:20px;margin:28px 0 8px">Últimas baixas</h2>
+    <h2 style="font-size:20px;margin:28px 0 8px">Últimas movimentações</h2>
     <div id="s-hist"></div>
   </section>
 
@@ -392,12 +397,13 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
     <b class="cx-tt">Modo caixa</b>
     <span class="cx-st" id="cx-st"><i></i><span>Pronto para ler</span></span>
     <span class="cx-sp"></span>
+    <div class="cx-modo" id="cx-modo" role="group" aria-label="Tipo de leitura"><button type="button" data-m="saida" aria-pressed="true">Saída</button><button type="button" data-m="entrada" aria-pressed="false">Entrada</button></div>
     <button type="button" class="cx-b cx-x" id="cx-fechar">Sair do caixa</button>
   </div>
   <div class="cx-main">
     <section class="cx-last" id="cx-last" aria-live="assertive"></section>
     <aside class="cx-side">
-      <div class="cx-tot"><div><small>Unidades hoje</small><b id="cx-un">0</b></div><div><small>Leituras hoje</small><b id="cx-n">0</b></div></div>
+      <div class="cx-tot"><div><small id="cx-tot-l1">Unidades hoje</small><b id="cx-un">0</b></div><div><small>Leituras hoje</small><b id="cx-n">0</b></div></div>
       <h3 class="cx-h">Últimos produtos lidos</h3>
       <div class="cx-list" id="cx-list"></div>
     </aside>
@@ -413,6 +419,21 @@ body.cx-on{overflow:hidden}body.cx-on .fab{display:none!important}
 <button type="button" class="fab" id="fab" aria-label="Dar baixa: ler código de barras"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Dar baixa</span></button>
 <input type="file" id="pick" accept="image/png,image/jpeg,image/webp,image/gif" class="hide">
 
+<dialog id="dlg-ent">
+  <form id="fe" method="dialog">
+    <div class="dtop"><div class="ph big" id="fe-ph"></div><div><h2 style="margin:0">Dar entrada</h2><div class="cd" id="fe-nome"></div><div class="cd" id="fe-est"></div></div></div>
+    <div class="qb" id="fe-un"></div>
+    <div class="grid">
+      <label>Quantidade que chegou<input id="fe-q" type="number" inputmode="numeric" min="1" step="1" required></label>
+      <label>Custo por unidade (R$)<input id="fe-c" inputmode="decimal" placeholder="Opcional"></label>
+    </div>
+    <p class="note" id="fe-tot"></p>
+    <label class="chk"><input type="checkbox" id="fe-cus"> Atualizar o custo do produto com este valor</label>
+    <div id="fe-msg"></div>
+    <div class="acts"><button type="button" class="b" id="fe-cancel">Cancelar</button><button type="submit" class="b p" id="fe-ok">Somar ao estoque</button></div>
+    <p class="note">Para lançar o valor pago e o fornecedor no relatório de investimento, use a aba Compras.</p>
+  </form>
+</dialog>
 <dialog id="dlg">
   <form id="f" method="dialog">
     <div class="dtop">

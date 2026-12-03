@@ -40,6 +40,7 @@ tabs.forEach(b=>b.onclick=()=>b.dataset.tab==='caixa'?abrirCaixa():show(b.datase
 
 const sit=p=>p.estoque<=0?['Esgotado','t-out']:p.estoque<=(p.minimo??5)?['Acabando','t-low']:['Em estoque','t-ok'];
 const foto=(p,cls='')=>`<button type="button" class="ph ${cls}" data-a="foto" aria-label="Foto de ${esc(p.nome)}">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="" loading="lazy">`:'+ foto'}</button>`;
+const ehEntrada=x=>x&&x.tipo==='entrada';
 const kitsOf=p=>(Array.isArray(p.kits)?p.kits:[]).filter(k=>k&&k.qtd>=2);
 const lucroPed=o=>(o.itens||[]).reduce((a,i)=>a+i.qtd*(i.lucro??0),0);
 
@@ -52,7 +53,7 @@ function renderKpis(){
   const okMes=ok.filter(o=>String(o.data).slice(0,7)===mes);
   const cps=(typeof compras!=='undefined'?compras:[]);const invMes=cps.filter(x=>String(x.data).slice(0,7)===mes).reduce((a,x)=>a+(x.total||0),0);
   const invAno=cps.filter(x=>String(x.data).slice(0,4)===mes.slice(0,4)).reduce((a,x)=>a+(x.total||0),0);
-  const hoje=new Date().toDateString();const bx=(typeof baixas!=='undefined'?baixas:[]).filter(x=>!x.desfeita&&new Date(x.criado).toDateString()===hoje).reduce((a,x)=>a+(x.qtd||0),0);
+  const hoje=new Date().toDateString();const bx=(typeof baixas!=='undefined'?baixas:[]).filter(x=>!x.desfeita&&!ehEntrada(x)&&new Date(x.criado).toDateString()===hoje).reduce((a,x)=>a+(x.qtd||0),0);
   const k=(t,val,sub,cls='',go='')=>`<${go?'button type="button" data-go="'+go+'"':'div'} class="kpi ${cls}"><small>${t}</small><div class="big">${val}</div>${sub?`<small class="sm">${sub}</small>`:''}</${go?'button':'div'}>`;
   el.innerHTML=k('Unidades em estoque',un.toLocaleString('pt-BR'),`${prods.length} produtos`,'','produtos')
    +k('Estoque a preço de custo',brl(c),'o que você tem investido parado')
@@ -73,13 +74,16 @@ function renderKpis(){
   $('#d-sp-n').textContent=semP.length?semP.length+' '+(semP.length===1?'produto':'produtos'):'';
   $('#d-sp').innerHTML=semP.length?semP.map(p=>{const sg=sugerido(p.custo);return `<div class="li" data-id="${esc(p.id)}"><div class="gr"><div class="nm">${esc(p.nome)}</div><div class="cd">sugerido ${sg?brl(sg):'–'}</div></div><button class="b" data-sp="${esc(p.id)}">Definir preço</button></div>`}).join(''):'<p class="note">Todos os produtos têm preço de venda.</p>';
   /* movimentações */
-  const mv=[...(typeof baixas!=='undefined'?baixas:[]).map(x=>({t:x.criado||0,tipo:'Baixa',cls:'t-low',txt:`${x.nome}`,v:`−${x.qtd} un.${x.desfeita?' (desfeita)':''}`})),
+  const mv=[...(typeof baixas!=='undefined'?baixas:[]).map(x=>({t:x.criado||0,tipo:ehEntrada(x)?'Entrada':'Baixa',cls:ehEntrada(x)?'t-ok':'t-low',txt:`${x.nome}`,v:`${ehEntrada(x)?'+':'−'}${x.qtd} un.${x.desfeita?' (desfeita)':''}`})),
    ...peds.map(o=>({t:o.criado||Date.parse(o.data)||0,tipo:o.status==='cancelado'?'Cancelado':'Pedido',cls:o.status==='cancelado'?'t-cx':'t-ok',txt:(o.itens||[]).map(i=>i.qtd+'× '+i.nome).join(', '),v:brl(o.total)})),
    ...cps.map(x=>({t:x.criado||Date.parse(x.data)||0,tipo:'Compra',cls:'t-pe',txt:fornKey(x.fornecedor),v:brl(x.total)}))].sort((a,b)=>b.t-a.t).slice(0,8);
   $('#d-mov').innerHTML=mv.length?mv.map(m=>`<div class="li"><span class="tag ${m.cls}" style="min-width:74px;text-align:center">${m.tipo}</span><div class="gr"><div style="font-size:14px">${esc(m.txt)}</div><div class="cd">${esc(new Date(m.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</div></div><div class="v">${esc(m.v)}</div></div>`).join(''):'<p class="note">Nada registrado ainda.</p>';
 }
 
+let prodsSujo=false;
 function renderProds(){
+  if(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#tp .est')){prodsSujo=true;return}
+  prodsSujo=false;
   const q=$('#q').value.trim().toLowerCase();
   const list=prods.filter(p=>!q||(p.nome||'').toLowerCase().includes(q)||String(p.codigo||'').includes(q)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
   const max=Math.max(1,...prods.map(p=>p.estoque||0));
@@ -92,7 +96,7 @@ function renderProds(){
     <td class="n"><button class="price ${p.preco>0?'':'empty'}" data-a="preco">${p.preco>0?brl(p.preco):'Definir preço'}</button></td>
     <td class="n">${sg?brl(sg):'–'}${sg&&Math.abs(sg-(p.preco||0))>0.004?'<br><button class="lnk" data-a="usar">Usar este</button>':''}</td>
     <td class="n">${c?`<span class="${c.luc>=0?'pos':'neg'}">${brl(c.luc)}</span><span class="sub">margem ${pct(c.mar)}</span>`:'–'}</td>
-    <td><button class="b" data-a="edit">Editar</button><br><button class="lnk" data-a="kit">+ Vender em kit</button></td></tr>`+kitsOf(p).map((kt,ix)=>{const n=kt.qtd,ck=(p.custo||0)*n,sk=sugerido(ck),ckc=kt.preco>0?conta(kt.preco,ck):null;
+    <td><button class="b" data-a="edit">Editar</button><br><button class="lnk" data-a="kit">+ Vender em kit</button><br><button class="lnk" data-a="entrada">+ Dar entrada</button></td></tr>`+kitsOf(p).map((kt,ix)=>{const n=kt.qtd,ck=(p.custo||0)*n,sk=sugerido(ck),ckc=kt.preco>0?conta(kt.preco,ck):null;
     return `<tr class="kitrow" data-id="${esc(p.id)}" data-k="${ix}">
     <td class="first"><div class="kn">Kit com ${esc(n)} unidades</div><div class="cd">${esc(p.nome)}</div></td>
     <td class="n"><b>${Math.floor(Math.max(0,p.estoque||0)/n)}</b> <span class="cd">kits</span></td>
@@ -156,6 +160,7 @@ $('#tp').onclick=async ev=>{
   else if(a==='usar'){b.disabled=true;await write(()=>P(id).update({preco:sugerido(p.custo)}))}
   else if(a==='preco'||a==='edit')openForm(p,a==='preco');
   else if(a==='kit')openForm(p,false,true);
+  else if(a==='entrada')abrirEntrada(p);
   else if(a==='kpreco')openForm(p,false,+b.closest('tr').dataset.k);
   else if(a==='kusar'){const ix=+b.closest('tr').dataset.k;const ks=kitsOf(p).map(k=>({qtd:k.qtd,preco:k.preco||0}));ks[ix].preco=sugerido((p.custo||0)*ks[ix].qtd);b.disabled=true;await write(()=>P(id).update({kits:ks}))}
 };
@@ -165,6 +170,7 @@ $('#tp').addEventListener('change',async ev=>{
   if(n!==p.estoque)await write(()=>P(id).update({estoque:n}));
 });
 $('#tp').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('.est'))ev.target.blur()});
+$('#tp').addEventListener('focusout',ev=>{if(ev.target.matches('.est'))setTimeout(()=>{if(prodsSujo)renderProds()},300)});
 
 /* ---------- formulário de produto ---------- */
 const dlg=$('#dlg');let delArm=false;
@@ -407,12 +413,12 @@ sOut.onclick=async e=>{
 };
 function renderHist(){
   const el=$('#s-hist');if(!el)return;const l=[...baixas].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,15);
-  el.innerHTML=l.length?l.map(x=>`<div class="hrow" data-id="${esc(x.id)}"><div><b>${esc(x.nome)}</b><span class="sub">${esc(x.desc||x.qtd+' un.')} · ${esc(new Date(x.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.desfeita?' · desfeita':''}</span></div>${x.desfeita?'':'<button class="b" data-a="undo">Desfazer</button>'}</div>`).join(''):'<p class="note">Nenhuma baixa por código ainda.</p>';
+  el.innerHTML=l.length?l.map(x=>`<div class="hrow" data-id="${esc(x.id)}"><div><b>${esc(x.nome)}</b><span class="sub">${ehEntrada(x)?'Entrada · ':''}${esc(x.desc||x.qtd+' un.')} · ${esc(new Date(x.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.desfeita?' · desfeita':''}</span></div>${x.desfeita?'':'<button class="b" data-a="undo">Desfazer</button>'}</div>`).join(''):'<p class="note">Nenhuma movimentação ainda.</p>';
 }
 $('#s-hist').onclick=async e=>{
   const b=e.target.closest('[data-a=undo]');if(!b)return;const x=baixas.find(y=>y.id===b.closest('.hrow').dataset.id);if(!x||x.desfeita)return;
   const p=prods.find(y=>y.id===x.codigo);b.disabled=true;let ok=true;
-  if(p)ok=await write(()=>P(p.id).update({estoque:(p.estoque||0)+x.qtd}));
+  if(p)ok=await write(()=>P(p.id).update({estoque:Math.max(0,(p.estoque||0)+(ehEntrada(x)?-x.qtd:x.qtd))}));
   if(ok)await write(()=>db.collection('baixas').doc(x.id).update({desfeita:true}));
 };
 
@@ -452,8 +458,33 @@ $('#s-file').onchange=async()=>{
 $('#v-painel').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);window.scrollTo({top:0});return}
   const sp=e.target.closest('[data-sp]');if(sp){const p=prods.find(x=>x.id===sp.dataset.sp);if(p)openForm(p,true)}});
 
+/* ---------- entrada manual ---------- */
+const dlgE=$('#dlg-ent');let entP=null,entUn=1;
+function abrirEntrada(p){
+  entP=p;entUn=1;$('#fe-nome').textContent=p.nome;$('#fe-est').textContent=`Hoje: ${p.estoque??0} unidades em estoque`;
+  $('#fe-ph').innerHTML=okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'';
+  $('#fe-un').innerHTML=`<button type="button" data-u="1" aria-pressed="true">Unidades</button>${kitsOf(p).map(k=>`<button type="button" data-u="${esc(k.qtd)}" aria-pressed="false">Pacote/kit de ${esc(k.qtd)}</button>`).join('')}${p.emb&&/\.(\d+)$/.test(p.emb)&&!kitsOf(p).some(k=>k.qtd===+p.emb.match(/\.(\d+)$/)[1])?`<button type="button" data-u="${+p.emb.match(/\.(\d+)$/)[1]}" aria-pressed="false">Caixa de ${+p.emb.match(/\.(\d+)$/)[1]}</button>`:''}`;
+  $('#fe-q').value='';$('#fe-c').value=fmtIn(p.custo);$('#fe-cus').checked=false;say($('#fe-msg'),'');entCalc();
+  dlgE.showModal();$('#fe-q').focus();
+}
+function entCalc(){const q=Math.round(Number($('#fe-q').value)||0),t=q*entUn;$('#fe-tot').textContent=q>0?`Vai somar ${t} ${t===1?'unidade':'unidades'}: o estoque passa de ${entP?.estoque??0} para ${(entP?.estoque||0)+t}.`:''}
+$('#fe-un').onclick=e=>{const b=e.target.closest('button');if(!b)return;entUn=+b.dataset.u;document.querySelectorAll('#fe-un button').forEach(x=>x.setAttribute('aria-pressed',x===b));entCalc();$('#fe-q').focus()};
+$('#fe-q').oninput=entCalc;
+$('#fe-c').oninput=()=>{$('#fe-cus').checked=num($('#fe-c').value)>0&&Math.abs(num($('#fe-c').value)-(entP?.custo||0))>0.004};
+$('#fe-cancel').onclick=()=>dlgE.close();
+$('#fe').onsubmit=async ev=>{
+  ev.preventDefault();const p=prods.find(x=>x.id===entP?.id);const q=Math.round(Number($('#fe-q').value)||0);
+  if(!p){say($('#fe-msg'),'Produto não encontrado.','e');return}if(q<1){say($('#fe-msg'),'Digite quantas chegaram.','e');$('#fe-q').focus();return}
+  const t=q*entUn,upd={estoque:(p.estoque||0)+t};const c=num($('#fe-c').value);if($('#fe-cus').checked&&c>0)upd.custo=c;
+  $('#fe-ok').disabled=true;
+  const ok=await write(()=>P(p.id).update(upd))&&await write(()=>db.collection('baixas').add({tipo:'entrada',codigo:p.id,nome:p.nome,qtd:t,desc:entUn>1?`+${q}× ${entUn} un.`:`+${t} un.`,criado:Date.now()}));
+  $('#fe-ok').disabled=false;
+  if(ok){dlgE.close();st.className='msg s';st.textContent=`Entrada feita: +${t} ${t===1?'unidade':'unidades'} de ${p.nome}.`;setTimeout(()=>st.classList.add('hide'),5000)}
+};
+
 /* ---------- modo caixa ---------- */
 const cx=$('#caixa'),cxIn=$('#cx-in'),cxLast=$('#cx-last');
+let cxModo='saida';try{if(localStorage.getItem('cxModo')==='entrada')cxModo='entrada'}catch(e){}
 let cxOn=false,cxQ=1,cxLocal={},cxFila=Promise.resolve(),cxAudio=null,cxT0=0,cxTimer=0,cxDigitar=false;
 function cxSom(ok){
   try{cxAudio=cxAudio||new (window.AudioContext||window.webkitAudioContext)();if(cxAudio.state==='suspended')cxAudio.resume();
@@ -467,7 +498,7 @@ setInterval(cxFoco,600);
 function abrirCaixa(){
   cx.classList.remove('hide');document.body.classList.add('cx-on');cxOn=true;
   try{if(location.hash!=='#caixa')history.replaceState(null,'',location.pathname+location.search+'#caixa')}catch(e){}
-  cxIdle();cxRender();setTimeout(cxFoco,50);
+  cxSetModo(cxModo);setTimeout(cxFoco,50);
 }
 function fecharCaixa(){
   cxOn=false;cx.classList.add('hide');document.body.classList.remove('cx-on');cxCamStop();
@@ -477,11 +508,16 @@ function cxIdle(){cxLast.className='cx-last vazio';cxLast.innerHTML=''}
 function cxSetQ(q,doCampo){cxQ=q;document.querySelectorAll('#cx-q button').forEach(b=>b.setAttribute('aria-pressed',!doCampo&&+b.dataset.q===q));const n=$('#cx-qn');if(!doCampo){n.value='';n.classList.remove('on')}else n.classList.add('on')}
 function cxRender(){
   if(!cxOn)return;const hoje=new Date().toDateString();
-  const hj=baixas.filter(x=>!x.desfeita&&new Date(x.criado).toDateString()===hoje);
+  const ent=cxModo==='entrada';const hj=baixas.filter(x=>!x.desfeita&&ehEntrada(x)===ent&&new Date(x.criado).toDateString()===hoje);
   $('#cx-un').textContent=hj.reduce((a,x)=>a+(x.qtd||0),0).toLocaleString('pt-BR');$('#cx-n').textContent=hj.length;
   const l=[...baixas].sort((a,b)=>(b.criado||0)-(a.criado||0)).slice(0,20);
-  $('#cx-list').innerHTML=l.length?l.map(x=>{const p=prods.find(y=>y.id===x.codigo);return `<div class="cx-it ${x.desfeita?'des':''}" data-id="${esc(x.id)}"><div class="im">${p&&okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="" loading="lazy">`:''}</div><div class="tx"><div class="nm">${esc(x.nome)}</div><div class="mt">${esc(new Date(x.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${x.desfeita?' · cancelada':''}</div></div><span class="qq">−${esc(x.qtd)}</span>${x.desfeita?'':'<button type="button" class="cn" data-a="cancelar">Cancelar</button>'}</div>`}).join(''):'<p style="color:#8a8178;font-size:14px">Nenhuma leitura ainda.</p>';
+  $('#cx-list').innerHTML=l.length?l.map(x=>{const p=prods.find(y=>y.id===x.codigo);return `<div class="cx-it ${x.desfeita?'des':''}" data-id="${esc(x.id)}"><div class="im">${p&&okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="" loading="lazy">`:''}</div><div class="tx"><div class="nm">${esc(x.nome)}</div><div class="mt">${esc(new Date(x.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}${ehEntrada(x)?'<span class="tg">entrada</span>':''}${x.desfeita?' · cancelada':''}</div></div><span class="qq ${ehEntrada(x)?'mais':''}">${ehEntrada(x)?'+':'−'}${esc(x.qtd)}</span>${x.desfeita?'':'<button type="button" class="cn" data-a="cancelar">Cancelar</button>'}</div>`}).join(''):'<p style="color:#8a8178;font-size:14px">Nenhuma leitura ainda.</p>';
 }
+function cxSetModo(m){cxModo=m;try{localStorage.setItem('cxModo',m)}catch(e){}
+  cx.classList.toggle('ent',m==='entrada');document.querySelectorAll('#cx-modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('.cx-tt').textContent=m==='entrada'?'Entrada de estoque':'Modo caixa';cxIn.placeholder=m==='entrada'?'Bipe o produto que chegou…':'Bipe o código de barras…';
+  $('#cx-tot-l1').textContent=m==='entrada'?'Entradas hoje':'Unidades hoje';cxIdle();cxRender()}
+$('#cx-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cxSetModo(b.dataset.m)});
 function cxStatus(t,off){if(!$('#cx-st'))return;const s=$('#cx-st');s.classList.toggle('off',!!off);s.lastElementChild.textContent=t}
 function cxErro(titulo,detalhe,extra=''){cxSom(false);cxLast.className='cx-last err';cxLast.innerHTML=`<div class="q">${esc(titulo)}</div>${detalhe?`<div class="rest">${esc(detalhe)}</div>`:''}${extra}`}
 function cxLer(bruto){
@@ -494,15 +530,17 @@ async function cxProcessar(code,q){
   const p=findProd(code);
   if(!p){lastCode=normEan(code);return cxErro('Código não cadastrado',code,`<div class="hint">Se for um produto seu, escolha qual é. Da próxima vez ele reconhece sozinho.</div><select id="cx-link"><option value="">Escolha o produto</option>${[...prods].sort((a,b)=>a.nome.localeCompare(b.nome)).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</select>`)}
   const loc=cxLocal[p.id];const base=loc&&Date.now()-loc.t<10000?Math.min(loc.v,p.estoque??loc.v):(p.estoque||0);
-  if(q>base)return cxErro('Sem estoque suficiente',`${p.nome}: há ${base} ${base===1?'unidade':'unidades'}, a leitura pede ${q}.`);
+  const entra=cxModo==='entrada';
+  if(!entra&&q>base)return cxErro('Sem estoque suficiente',`${p.nome}: há ${base} ${base===1?'unidade':'unidades'}, a leitura pede ${q}.`);
   let ref=null;
-  const ok=await write(()=>P(p.id).update({estoque:base-q}))&&await write(async()=>{ref=await db.collection('baixas').add({codigo:p.id,nome:p.nome,qtd:q,desc:`${q} un. (caixa)`,criado:Date.now()})});
+  const novo=entra?base+q:base-q;
+  const ok=await write(()=>P(p.id).update({estoque:novo}))&&await write(async()=>{ref=await db.collection('baixas').add(entra?{tipo:'entrada',codigo:p.id,nome:p.nome,qtd:q,desc:`+${q} un. (bipado)`,criado:Date.now()}:{codigo:p.id,nome:p.nome,qtd:q,desc:`${q} un. (caixa)`,criado:Date.now()})});
   if(!ok)return cxErro('Não foi possível salvar','Verifique a conexão e leia de novo.');
-  cxLocal[p.id]={v:base-q,t:Date.now()};
+  cxLocal[p.id]={v:novo,t:Date.now()};
   cxSom(true);
-  const rest=base-q,low=rest<=(p.minimo??5);
+  const rest=novo,low=rest<=(p.minimo??5);
   cxLast.className='cx-last ok';
-  cxLast.innerHTML=`<div class="img">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'sem foto'}</div><h2>${esc(p.nome)}</h2><div class="q">−${esc(q)}</div><div class="rest">Restam <b class="${low?'low':''}">${esc(rest)}</b> em estoque${rest<=0?' · esgotado':low?' · acabando':''}</div>`;
+  cxLast.innerHTML=`<div class="img">${okId(p.foto)?`<img src="/_blob/${esc(p.foto)}" alt="">`:'sem foto'}</div><h2>${esc(p.nome)}</h2><div class="q">${entra?'+':'−'}${esc(q)}</div><div class="rest">${entra?'Agora':'Restam'} <b class="${low?'low':''}">${esc(rest)}</b> em estoque${rest<=0?' · esgotado':low?' · acabando':''}</div>`;
   cxRender();
 }
 cxIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(cxTimer);const v=cxIn.value;cxIn.value='';cxT0=0;cxLer(v)}else if(e.key==='Escape'){cxIn.value=''}});
@@ -536,8 +574,9 @@ cx.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.clos
 async function cxCancelar(x){
   if(!x||x.desfeita)return false;const p=prods.find(y=>y.id===x.codigo);
   const loc=cxLocal[x.codigo];const base=loc&&Date.now()-loc.t<10000?loc.v:(p?.estoque||0);
-  const ok=(!p||await write(()=>P(x.codigo).update({estoque:base+(x.qtd||0)})))&&await write(()=>db.collection('baixas').doc(x.id).update({desfeita:true}));
-  if(ok){cxLocal[x.codigo]={v:base+(x.qtd||0),t:Date.now()};x.desfeita=true;cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<h2>Leitura cancelada</h2><div class="rest">${esc(x.qtd)}× ${esc(x.nome)} voltou para o estoque.</div>`}
+  const nv=Math.max(0,base+(ehEntrada(x)?-(x.qtd||0):(x.qtd||0)));
+  const ok=(!p||await write(()=>P(x.codigo).update({estoque:nv})))&&await write(()=>db.collection('baixas').doc(x.id).update({desfeita:true}));
+  if(ok){cxLocal[x.codigo]={v:nv,t:Date.now()};x.desfeita=true;cxRender();cxLast.className='cx-last';cxLast.innerHTML=`<h2>Leitura cancelada</h2><div class="rest">${esc(x.qtd)}× ${esc(x.nome)} ${ehEntrada(x)?'saiu do estoque de novo':'voltou para o estoque'}.</div>`}
   return ok;
 }
 $('#cx-list').addEventListener('click',async e=>{
